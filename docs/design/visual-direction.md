@@ -61,11 +61,16 @@ flowchart TB
   H --> Main
 ```
 
-- Header height ~64px, sticky.
+- Header height ~64px, sticky. Implemented at 76px with the status pill and Run
+  button grouped on the right.
 - Panels are cards with 14px radius, 1px border, subtle shadow.
 - Split ratio ~52/48 with a 16px gap; under 900px they stack (editor first).
+- The editor column holds the code panel plus a fixed-height (~178px) console.
+  The graph panel spans the full column height on desktop.
 - Graph canvas keeps a minimum height of 360px on mobile.
 - Empty canvas shows a short hint and a tiny illustration made of dots/edges.
+- An expandable `graph API` strip sits at the bottom of the editor panel so the
+  cheat sheet is available without leaving the page.
 
 ## Motion
 
@@ -78,6 +83,8 @@ flowchart TB
 
 - Buttons: "Run", "Running…".
 - Status: "Ready", "Running", "Done in 42ms · 37 steps", error sentence.
-- Errors: "Node B does not exist yet. Add it before connecting an edge." rather
-  than "Uncaught Error".
+- Errors: "Line ~1: Cannot connect \"A\" to \"B\": node \"A\" does not exist
+  yet." rather than "Uncaught Error". Timeouts read "Stopped after 3s. The
+  snippet may contain a loop that never ends."
 - Empty graph: "Run the sample to watch a graph grow."
+- Empty console: "console.log output shows up here."

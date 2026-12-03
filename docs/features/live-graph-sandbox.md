@@ -100,6 +100,24 @@ Detailed status lives in `CONTEXT.md`.
 11. `npm run verify` passes; `npm run build` succeeds.
 12. `CODE_INDEX.md`, `CONTEXT.md`, and diagrams match the code.
 
+## 6a. Acceptance evidence (MVP closeout)
+
+Recorded 2026-12-03 on `feature/mvp-graph-sandbox`.
+
+| Check | Result |
+|---|---|
+| `npm run verify` | Pass — type-check clean, 49 tests across 6 files |
+| `npm run build` | Pass — static bundle + worker chunk emitted; >500 kB warning accepted for MVP |
+| Sample run (desktop 1440×900) | "Done in 17ms · 58 steps", 9 console lines, canvas mounted |
+| Error run (`graph.addEdge("A","B")`) | `Line ~1: Cannot connect "A" to "B": node "A" does not exist yet.` Previous 58-step graph preserved |
+| Timeout run (`while (true) {}`) | `Stopped after 3s. The snippet may contain a loop that never ends.` UI stayed responsive |
+| Browser console | No errors (favicon added in `public/favicon.svg`) |
+| Mobile (390×844) | 0px horizontal overflow, editor stacked above graph, sample run completes |
+
+Method: temporary headless Edge run via `playwright-core` (installed with
+`--no-save --no-package-lock` and removed afterwards). Canvas rendering itself
+is verified visually rather than by unit tests, per ADR-0002 and ADR-0007.
+
 ## 7. Mermaid diagrams
 
 ### Architecture

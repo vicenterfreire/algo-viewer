@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { basicSetup } from "codemirror";
 import { EditorState, Prec } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
@@ -10,13 +10,19 @@ interface CodeEditorPanelProps {
   value: string;
   onChange: (value: string) => void;
   onRun: () => void;
+  children?: ReactNode;
 }
 
 /**
  * CodeMirror 6 wrapper. Owns the EditorView lifecycle; the app owns the code
  * string (ADR-0006).
  */
-export function CodeEditorPanel({ value, onChange, onRun }: CodeEditorPanelProps) {
+export function CodeEditorPanel({
+  value,
+  onChange,
+  onRun,
+  children,
+}: CodeEditorPanelProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const onChangeRef = useRef(onChange);
@@ -109,6 +115,7 @@ export function CodeEditorPanel({ value, onChange, onRun }: CodeEditorPanelProps
         </span>
       </div>
       <div className="code-editor" ref={hostRef} />
+      {children}
     </div>
   );
 }

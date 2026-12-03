@@ -9,8 +9,10 @@ Consult this before searching. Update on every file add, move, or rename.
 | Task board | CONTEXT.md | Task registry and handoff | — |
 | Roadmap | ROADMAP.md | Post-MVP ideas | — |
 | Entry | src/main.tsx | Mounts React into `#root` | `createRoot` |
-| App shell | src/App.tsx | Two-panel workspace shell | `App` |
-| Editor panel | src/components/CodeEditorPanel.tsx | CodeMirror wrapper + run shortcut | `CodeEditorPanel` |
+| App shell | src/App.tsx | Run orchestration, status, console/error wiring, layout | `App`, `RunState` |
+| Editor panel | src/components/CodeEditorPanel.tsx | CodeMirror wrapper, run shortcut, slot for API reference | `CodeEditorPanel` |
+| Console panel | src/components/ConsolePanel.tsx | Run logs + friendly error banner | `ConsolePanel` |
+| API reference | src/components/ApiReference.tsx | Collapsible `graph` API cheat sheet | `ApiReference` |
 | Sample | src/samples/breadthFirstSearch.ts | Preloaded BFS snippet | `breadthFirstSearchSample` |
 | Editor theme | src/theme/editor.ts | One Dark overrides for app palette | `algoEditorTheme` |
 | Protocol | src/runtime/protocol.ts | Worker request/response + console/error types | `SandboxRequest`, `SandboxResponse`, `ConsoleEntry`, `RuntimeError` |
@@ -29,14 +31,19 @@ Consult this before searching. Update on every file add, move, or rename.
 | Graph panel | src/components/GraphViewPanel.tsx | Canvas mount, replay timers, legend, empty state | `GraphViewPanel`, `GraphRun` |
 | Tests | tests/layout.test.ts | Layout + viewport math | 9 cases |
 | Tests | tests/replay.test.ts | Replay pacing | 4 cases |
-| Styles | src/styles/global.css | Design tokens and layout styles | CSS variables, `.workspace`, `.panel` |
+| Formatting | src/utils/format.ts | Human-friendly durations | `formatDuration` |
+| Tests | tests/format.test.ts | Duration formatting | 4 cases |
+| Styles | src/styles/global.css | Design tokens, layout, responsive rules | CSS variables, `.workspace`, `.panel` |
+| Favicon | public/favicon.svg | App icon (graph motif) | — |
 | Build config | vite.config.ts | Vite + React plugin | `defineConfig` |
 | TS config | tsconfig.json | Strict TypeScript, bundler resolution | — |
-| Document | index.html | HTML entry | `#root` |
+| Document | index.html | HTML entry, icon link | `#root` |
 | Manifest | package.json | Scripts and approved dependencies | `dev`, `build`, `verify` |
 
 ## Planned modules (added as tasks land)
 
 | Task | Planned modules |
 |---|---|
-| TASK-006 | `src/components/{Toolbar,StatusBar,ConsolePanel}.tsx` |
+| TASK-007 | `src/components/PlaybackControls.tsx`, `src/visualization/player.ts`, `tests/player.test.ts` |
+| TASK-008 | Directed/weighted edge extension in `src/runtime/graphModel.ts` + renderer styles |
+| TASK-009 | Canvas-to-code editing layer (needs ADR) |

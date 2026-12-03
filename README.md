@@ -6,7 +6,8 @@ Algo Viewer is a small playground for learning data structures and algorithms. T
 focuses on node-edge graphs: your code builds the graph and mutates its visual state
 through a tiny `graph` API, and the UI replays what happened, step by step.
 
-> Status: MVP in progress. See `CONTEXT.md` for the current task board.
+> Status: MVP complete on `feature/mvp-graph-sandbox`. Step-by-step playback is
+> the next planned task; see `CONTEXT.md` and `ROADMAP.md`.
 
 ## Quick start
 

@@ -1,7 +1,7 @@
 {
   "name": "algo-viewer",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "description": "Write graph algorithms in JavaScript and watch them run on a live graph.",
   "scripts": {

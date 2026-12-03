@@ -10,7 +10,7 @@ leave a task `in-progress` without a concrete next step.
 | TASK-003 | Editor panel | done |
 | TASK-004 | Sandbox runtime | done |
 | TASK-005 | Graph visualization | done |
-| TASK-006 | Run orchestration and polish | in-progress |
+| TASK-006 | Run orchestration and polish | done |
 | TASK-007 | Step-by-step playback | pending |
 | TASK-008 | Directed and weighted graphs | pending |
 | TASK-009 | Visual graph editing | pending |
@@ -123,18 +123,24 @@ leave a task `in-progress` without a concrete next step.
 ### TASK-006: Run orchestration and polish
 
 - Feature: `docs/features/live-graph-sandbox.md`
-- Status: in-progress
+- Status: done
 - Context: Editor, runtime, and graph panel exist independently.
 - Problem solved: Connects the full loop and makes success/failure legible:
   Run button, shortcut, status, console, errors, responsive layout.
 - Architecture design: ADR-0005. App owns run state and passes a run result to
   `GraphViewPanel`; status/console are derived from the result.
 - Acceptance criteria: all acceptance criteria in the feature doc sections 6.1
-  through 6.11 pass; `npm run verify` and `npm run build` succeed; docs/index
+  through 6.12 pass; `npm run verify` and `npm run build` succeed; docs/index
   updated; manual smoke of sample BFS, error, and timeout.
-- Next steps: Wire App, build toolbar/status/console, finish styles, run
-  verification, update docs, then commit.
-- Notes: This closes the MVP.
+- Next steps: MVP is complete. TASK-007 (step playback) needs a new ADR and user
+  approval before implementation.
+- Notes: Evidence: `npm run verify` (49 tests), `npm run build`, and a headless
+  Edge smoke pass (desktop 1440x900, mobile 390x844). Verified: sample BFS shows
+  "Done · 58 steps" with 9 console lines; error case shows `Line ~1: Cannot
+  connect "A" to "B": node "A" does not exist yet.` and preserves the previous
+  graph; timeout case shows "Stopped after 3s…"; zero browser console errors;
+  mobile reports 0px horizontal overflow and editor stacked above graph.
+  Acceptance evidence recorded in the feature doc. This closes the MVP.
 
 ---
 

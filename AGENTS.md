@@ -37,12 +37,15 @@ user approval.
   RECIPE.md
   docs/{decisions,features,design,integrations}/
   hooks/                    # git hooks
+  public/                   # static assets (favicon)
   src/
     components/             # presentational React components
     runtime/                # sandbox protocol, graph model, worker
     visualization/          # Cytoscape adapter + layout math
     samples/                # preloaded example algorithms
+    styles/                 # design tokens + global CSS
     theme/                  # editor theme
+    utils/                  # small pure helpers (formatting)
   tests/                    # Vitest unit tests
 ```
 

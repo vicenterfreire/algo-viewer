@@ -1,0 +1,83 @@
+# Visual Direction — Cozy Dev Tool
+
+The MVP should feel like a calm developer tool, not a textbook or a cockpit. The
+goal is to make a first encounter with graph algorithms feel friendly while
+still reading as a serious place to write code.
+
+## Principles
+
+1. **Two quiet panels, one focus.** Editor and graph share the screen; nothing
+   else competes for attention.
+2. **Cozy contrast.** Deep slate rather than black, soft borders rather than
+   hard grid lines, warm accents rather than neon.
+3. **Code is the hero.** Monospace type, comfortable line height, generous
+   padding, syntax highlighting.
+4. **State is color, not chrome.** Graph meaning lives in node/edge colors and a
+   small legend—no axes, toolbars, or panels inside the canvas.
+5. **Kind recovery.** Errors are plain sentences with a next action, not stack
+   traces in the user's face.
+
+## Palette
+
+| Token | Hex | Use |
+|---|---|---|
+| `--bg` | `#171a20` | Page background |
+| `--panel` | `#1f232b` | Panels and cards |
+| `--panel-2` | `#232833` | Editor gutter, console, inputs |
+| `--border` | `#2d3441` | Soft separators |
+| `--text` | `#e8ecf3` | Primary text |
+| `--muted` | `#9aa4b5` | Secondary labels |
+| `--accent` | `#5bd6c4` | Teal accent, visited, primary action |
+| `--amber` | `#f2b263` | Active state, warm highlight |
+| `--blue` | `#7ea7ff` | Queued state, focus rings |
+| `--danger` | `#f08a8a` | Errors |
+
+Node states:
+
+- **default** — slate fill, muted border.
+- **queued** — blue-tinted fill, blue border.
+- **active** — warm amber fill, dark text.
+- **visited** — teal fill, light text.
+
+Edge states mirror the node palette at lower saturation.
+
+## Typography
+
+- UI: system sans stack (`Inter`, `Segoe UI`, system-ui).
+- Code and IDs: `JetBrains Mono`, `Cascadia Code`, `Consolas`, monospace.
+- Sizes: 13px UI, 13px code, 12px labels, 20–22px title.
+- Weights: 500 for labels, 600 for headings and buttons.
+
+## Layout
+
+```mermaid
+flowchart TB
+  H[Header: mark, title, Run button, status]
+  subgraph Main["Split workspace"]
+    direction LR
+    L["Editor panel<br/>tab, code, API hint, console"]
+    R["Graph panel<br/>legend, step count, canvas"]
+  end
+  H --> Main
+```
+
+- Header height ~64px, sticky.
+- Panels are cards with 14px radius, 1px border, subtle shadow.
+- Split ratio ~52/48 with a 16px gap; under 900px they stack (editor first).
+- Graph canvas keeps a minimum height of 360px on mobile.
+- Empty canvas shows a short hint and a tiny illustration made of dots/edges.
+
+## Motion
+
+- State transitions: 160–220ms color/width ease.
+- Replay pacing adapts to step count (roughly 60–240ms per step), targeting
+  about 2–5 seconds for the sample.
+- No bouncing or playful motion; the tool should feel steady.
+
+## Copy
+
+- Buttons: "Run", "Running…".
+- Status: "Ready", "Running", "Done in 42ms · 37 steps", error sentence.
+- Errors: "Node B does not exist yet. Add it before connecting an edge." rather
+  than "Uncaught Error".
+- Empty graph: "Run the sample to watch a graph grow."

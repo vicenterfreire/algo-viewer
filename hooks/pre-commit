@@ -1,0 +1,6 @@
+#!/bin/sh
+# See docs/integrations/git-hooks.md
+set -e
+
+echo "pre-commit: running verify (type-check + tests)..."
+npm run verify

@@ -7,8 +7,8 @@ leave a task `in-progress` without a concrete next step.
 |---|---|---|
 | TASK-001 | Governance bootstrap | done |
 | TASK-002 | App scaffold | done |
-| TASK-003 | Editor panel | in-progress |
-| TASK-004 | Sandbox runtime | pending |
+| TASK-003 | Editor panel | done |
+| TASK-004 | Sandbox runtime | in-progress |
 | TASK-005 | Graph visualization | pending |
 | TASK-006 | Run orchestration and polish | pending |
 | TASK-007 | Step-by-step playback | pending |
@@ -58,7 +58,7 @@ leave a task `in-progress` without a concrete next step.
 ### TASK-003: Editor panel
 
 - Feature: `docs/features/live-graph-sandbox.md`
-- Status: in-progress
+- Status: done
 - Context: App shell exists (after TASK-002); sample BFS string not yet
   authored.
 - Problem solved: Gives users a real code-editing surface with highlighting,
@@ -68,16 +68,18 @@ leave a task `in-progress` without a concrete next step.
 - Acceptance criteria: sample is preloaded and editable; changes propagate to
   App state; `Ctrl/Cmd + Enter` calls the run handler; theme matches the app
   palette; editor cleans up on unmount.
-- Next steps: Install CodeMirror packages, build the wrapper, add the sample,
-  then commit.
-- Notes: No autocomplete for the `graph` API in MVP.
+- Next steps: Start TASK-004.
+- Notes: Evidence: sample preloads, edits flow to App state, `Mod-Enter` calls
+  the run handler. The handler is a stub until TASK-006 wires the runner. Build
+  warns about the CodeMirror chunk size (>500 kB); acceptable for now, revisit
+  with code splitting if startup becomes a concern.
 
 ---
 
 ### TASK-004: Sandbox runtime
 
 - Feature: `docs/features/live-graph-sandbox.md`
-- Status: pending
+- Status: in-progress
 - Context: App shell + editor exist; graph API contract fixed by ADR-0004.
 - Problem solved: Executes untrusted snippets off the main thread and records
   ordered, validated graph commands plus console output.

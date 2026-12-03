@@ -1,4 +1,13 @@
+import { useState } from "react";
+import { CodeEditorPanel } from "./components/CodeEditorPanel";
+import { breadthFirstSearchSample } from "./samples/breadthFirstSearch";
+
 export default function App() {
+  const [code, setCode] = useState(breadthFirstSearchSample);
+
+  // TASK-006 connects this handler to the sandbox runner.
+  const handleRun = () => undefined;
+
   return (
     <div className="app">
       <header className="app-header">
@@ -15,24 +24,26 @@ export default function App() {
             <p className="brand__tagline">write JavaScript · watch the graph</p>
           </div>
         </div>
-        <button type="button" className="button button--primary" disabled>
+        <button
+          type="button"
+          className="button button--primary"
+          disabled
+          title="The sandbox runner arrives in the next task"
+        >
           Run
         </button>
       </header>
 
       <main className="workspace">
-        <section className="panel panel--editor" aria-label="Code editor">
-          <div className="panel__header">
-            <span className="panel__title">algorithm.js</span>
-          </div>
-          <div className="panel__placeholder">
-            <p>The code editor lands in TASK-003.</p>
-          </div>
-        </section>
+        <CodeEditorPanel
+          value={code}
+          onChange={setCode}
+          onRun={handleRun}
+        />
 
         <section className="panel panel--graph" aria-label="Graph view">
           <div className="panel__header">
-            <span className="panel__title">graph</span>
+            <span className="panel__tab">graph</span>
           </div>
           <div className="panel__placeholder">
             <p>The graph canvas lands in TASK-005.</p>

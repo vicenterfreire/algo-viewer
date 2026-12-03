@@ -9,8 +9,8 @@ leave a task `in-progress` without a concrete next step.
 | TASK-002 | App scaffold | done |
 | TASK-003 | Editor panel | done |
 | TASK-004 | Sandbox runtime | done |
-| TASK-005 | Graph visualization | in-progress |
-| TASK-006 | Run orchestration and polish | pending |
+| TASK-005 | Graph visualization | done |
+| TASK-006 | Run orchestration and polish | in-progress |
 | TASK-007 | Step-by-step playback | pending |
 | TASK-008 | Directed and weighted graphs | pending |
 | TASK-009 | Visual graph editing | pending |
@@ -101,7 +101,7 @@ leave a task `in-progress` without a concrete next step.
 ### TASK-005: Graph visualization
 
 - Feature: `docs/features/live-graph-sandbox.md`
-- Status: in-progress
+- Status: done
 - Context: Command log format exists; right panel is an empty card.
 - Problem solved: Turns ordered commands into a readable, animated graph with
   stable positions and warm state colors.
@@ -111,16 +111,19 @@ leave a task `in-progress` without a concrete next step.
 - Acceptance criteria: layout/viewport unit tests pass; apply sequence matches
   reducer state; state styles for nodes and edges match the design doc; replay
   cancels cleanly on a new run/unmount; empty state shows a hint.
-- Next steps: Implement layout, adapter, and panel; test layout math; then
-  commit.
-- Notes: Edges drawn without arrows (undirected). No drag editing.
+- Next steps: Start TASK-006.
+- Notes: Evidence: 45 unit tests pass (9 layout, 4 replay pace added);
+  typecheck and build pass. The panel replays commands with cancellation and
+  handles resize. App passes `run={null}` until TASK-006 wires the payload.
+  Cytoscape pushes the JS bundle past 1 MB; acceptable for a local dev tool,
+  revisit with lazy loading if needed.
 
 ---
 
 ### TASK-006: Run orchestration and polish
 
 - Feature: `docs/features/live-graph-sandbox.md`
-- Status: pending
+- Status: in-progress
 - Context: Editor, runtime, and graph panel exist independently.
 - Problem solved: Connects the full loop and makes success/failure legible:
   Run button, shortcut, status, console, errors, responsive layout.

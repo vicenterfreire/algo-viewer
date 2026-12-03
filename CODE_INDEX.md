@@ -23,6 +23,12 @@ Consult this before searching. Update on every file add, move, or rename.
 | Tests | tests/graphModel.test.ts | Reducer behavior | 14 cases |
 | Tests | tests/graphRecorder.test.ts | Validation + command order | 11 cases |
 | Tests | tests/executeSnippet.test.ts | Execution, console, errors, async | 7 cases |
+| Layout | src/visualization/layout.ts | Radial node positions + viewport fitting | `collectNodeIds`, `computeRadialLayout`, `computeViewport` |
+| Replay pace | src/visualization/replay.ts | Adaptive per-step delay | `stepDelayMs` |
+| Graph renderer | src/visualization/graphRenderer.ts | Cytoscape adapter and styles | `GraphRenderer` |
+| Graph panel | src/components/GraphViewPanel.tsx | Canvas mount, replay timers, legend, empty state | `GraphViewPanel`, `GraphRun` |
+| Tests | tests/layout.test.ts | Layout + viewport math | 9 cases |
+| Tests | tests/replay.test.ts | Replay pacing | 4 cases |
 | Styles | src/styles/global.css | Design tokens and layout styles | CSS variables, `.workspace`, `.panel` |
 | Build config | vite.config.ts | Vite + React plugin | `defineConfig` |
 | TS config | tsconfig.json | Strict TypeScript, bundler resolution | — |
@@ -33,5 +39,4 @@ Consult this before searching. Update on every file add, move, or rename.
 
 | Task | Planned modules |
 |---|---|
-| TASK-005 | `src/visualization/{layout,graphRenderer}.ts`, `src/components/GraphViewPanel.tsx`, `tests/layout.test.ts` |
-| TASK-006 | `src/components/{Toolbar,StatusBar,ConsolePanel}.tsx`, `tests/replay.test.ts` |
+| TASK-006 | `src/components/{Toolbar,StatusBar,ConsolePanel}.tsx` |

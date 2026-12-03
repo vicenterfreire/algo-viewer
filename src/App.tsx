@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { CodeEditorPanel } from "./components/CodeEditorPanel";
+import { GraphViewPanel } from "./components/GraphViewPanel";
 import { breadthFirstSearchSample } from "./samples/breadthFirstSearch";
 
 export default function App() {
@@ -35,20 +36,8 @@ export default function App() {
       </header>
 
       <main className="workspace">
-        <CodeEditorPanel
-          value={code}
-          onChange={setCode}
-          onRun={handleRun}
-        />
-
-        <section className="panel panel--graph" aria-label="Graph view">
-          <div className="panel__header">
-            <span className="panel__tab">graph</span>
-          </div>
-          <div className="panel__placeholder">
-            <p>The graph canvas lands in TASK-005.</p>
-          </div>
-        </section>
+        <CodeEditorPanel value={code} onChange={setCode} onRun={handleRun} />
+        <GraphViewPanel run={null} />
       </main>
     </div>
   );

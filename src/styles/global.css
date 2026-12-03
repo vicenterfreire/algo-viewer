@@ -280,6 +280,119 @@ p {
   overflow: auto;
 }
 
+.panel__header--graph {
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 8px 16px;
+}
+
+.graph-meta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+.legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.legend__dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+}
+
+.legend__dot--default {
+  background: #4a5464;
+}
+
+.legend__dot--queued {
+  background: var(--blue);
+  box-shadow: 0 0 0 2px var(--blue-soft);
+}
+
+.legend__dot--active {
+  background: var(--amber);
+  box-shadow: 0 0 0 2px var(--amber-soft);
+}
+
+.legend__dot--visited {
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.graph-steps {
+  color: #778396;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.graph-canvas {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background-image: radial-gradient(
+    rgba(255, 255, 255, 0.045) 1px,
+    transparent 1px
+  );
+  background-position: 11px 11px;
+  background-size: 22px 22px;
+}
+
+.graph-canvas__cy {
+  position: absolute;
+  inset: 0;
+}
+
+.graph-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.graph-empty__art {
+  color: #39424f;
+}
+
+.graph-empty__title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #c4ccda;
+}
+
+.graph-empty__text {
+  max-width: 300px;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
 .panel__placeholder {
   display: grid;
   place-items: center;

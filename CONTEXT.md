@@ -8,8 +8,8 @@ leave a task `in-progress` without a concrete next step.
 | TASK-001 | Governance bootstrap | done |
 | TASK-002 | App scaffold | done |
 | TASK-003 | Editor panel | done |
-| TASK-004 | Sandbox runtime | in-progress |
-| TASK-005 | Graph visualization | pending |
+| TASK-004 | Sandbox runtime | done |
+| TASK-005 | Graph visualization | in-progress |
 | TASK-006 | Run orchestration and polish | pending |
 | TASK-007 | Step-by-step playback | pending |
 | TASK-008 | Directed and weighted graphs | pending |
@@ -79,7 +79,7 @@ leave a task `in-progress` without a concrete next step.
 ### TASK-004: Sandbox runtime
 
 - Feature: `docs/features/live-graph-sandbox.md`
-- Status: in-progress
+- Status: done
 - Context: App shell + editor exist; graph API contract fixed by ADR-0004.
 - Problem solved: Executes untrusted snippets off the main thread and records
   ordered, validated graph commands plus console output.
@@ -90,16 +90,18 @@ leave a task `in-progress` without a concrete next step.
   remove, clear, normalization, duplicate/missing-node errors, and command
   order; worker returns `{ commands, logs, error? }`; timeout terminates the
   worker at ~3s; async return is rejected with a friendly message.
-- Next steps: Implement protocol + reducer + recorder, add worker and runner,
-  write Vitest suites, then commit.
-- Notes: Worker boundary is for responsiveness, not hostile-code security.
+- Next steps: Start TASK-005.
+- Notes: Evidence: 32 unit tests pass across the reducer, recorder, and snippet
+  executor; `tsc --noEmit` and `vite build` pass. Timeout/cancellation live in
+  `runner.ts` and are covered manually in TASK-006 because Node tests do not
+  provide a Web Worker. Async snippets are rejected by design.
 
 ---
 
 ### TASK-005: Graph visualization
 
 - Feature: `docs/features/live-graph-sandbox.md`
-- Status: pending
+- Status: in-progress
 - Context: Command log format exists; right panel is an empty card.
 - Problem solved: Turns ordered commands into a readable, animated graph with
   stable positions and warm state colors.

@@ -16,7 +16,7 @@ export function ApiReference() {
             <span>create a node</span>
           </li>
           <li>
-            <code>addEdge(from, to, {'{ label }'})</code>
+            <code>addEdge(from, to, {'{ label, directed, weight }'})</code>
             <span>connect two nodes</span>
           </li>
           <li>
@@ -33,8 +33,10 @@ export function ApiReference() {
           </li>
         </ul>
         <p className="api-reference__note">
-          States: <code>default</code>, <code>queued</code>, <code>active</code>,
-          <code>visited</code>. Use <code>console.log(...)</code> for output.
+          <code>{'{ directed: true }'}</code> draws an arrow;{" "}
+          <code>weight</code> labels the edge. States: <code>default</code>,{" "}
+          <code>queued</code>, <code>active</code>, <code>visited</code>. Use{" "}
+          <code>console.log(...)</code> for output.
         </p>
       </div>
     </details>

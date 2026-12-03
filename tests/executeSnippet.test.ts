@@ -18,6 +18,23 @@ console.log("hello", 42);
     ]);
   });
 
+  it("runs directed, weighted addEdge options", () => {
+    const result = executeSnippet(`
+graph.addNode("A");
+graph.addNode("B");
+graph.addEdge("A", "B", { directed: true, weight: 4 });
+`);
+
+    expect(result.error).toBeUndefined();
+    expect(result.commands[2]).toMatchObject({
+      kind: "addEdge",
+      source: "A",
+      target: "B",
+      directed: true,
+      weight: 4,
+    });
+  });
+
   it("captures warn and error levels", () => {
     const result = executeSnippet(`
 console.warn("careful");

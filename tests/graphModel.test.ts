@@ -17,16 +17,28 @@ const addNode = (id: string, label?: string): GraphCommand => ({
   ...(label === undefined ? {} : { label }),
 });
 
-const addEdge = (source: string, target: string): GraphCommand => ({
+const addEdge = (
+  source: string,
+  target: string,
+  options: Partial<Extract<GraphCommand, { kind: "addEdge" }>> = {},
+): GraphCommand => ({
   kind: "addEdge",
   source,
   target,
+  ...options,
 });
 
 describe("edgeKey", () => {
   it("normalizes direction for the undirected graph", () => {
     expect(edgeKey("A", "B")).toBe(edgeKey("B", "A"));
     expect(edgeKey("A", "B")).toBe("A--B");
+  });
+
+  it("keeps ordered keys for directed edges", () => {
+    expect(edgeKey("A", "B", true)).toBe("A->B");
+    expect(edgeKey("B", "A", true)).toBe("B->A");
+    expect(edgeKey("A", "B", true)).not.toBe(edgeKey("B", "A", true));
+    expect(edgeKey("A", "B", true)).not.toBe(edgeKey("A", "B"));
   });
 });
 
@@ -84,6 +96,58 @@ describe("applyCommand addEdge", () => {
 
     expect(state.edges).toEqual([]);
   });
+
+  it("keeps directed and undirected edges between the same pair", () => {
+    const state = graphOf(
+      addNode("A"),
+      addNode("B"),
+      addEdge("A", "B"),
+      addEdge("A", "B", { directed: true }),
+      addEdge("B", "A", { directed: true }),
+    );
+
+    expect(state.edges.map((edge) => edge.id)).toEqual([
+      "A--B",
+      "A->B",
+      "B->A",
+    ]);
+  });
+
+  it("ignores a duplicate edge with the same identity only", () => {
+    const state = graphOf(
+      addNode("A"),
+      addNode("B"),
+      addEdge("A", "B", { directed: true }),
+      addEdge("A", "B", { directed: true }),
+    );
+
+    expect(state.edges).toHaveLength(1);
+  });
+
+  it("stores weight and uses it as the default label", () => {
+    const state = graphOf(
+      addNode("A"),
+      addNode("B"),
+      addEdge("A", "B", { directed: true, weight: 4 }),
+    );
+
+    expect(state.edges[0]).toMatchObject({
+      id: "A->B",
+      directed: true,
+      weight: 4,
+      label: "4",
+    });
+  });
+
+  it("prefers an explicit label over the weight", () => {
+    const state = graphOf(
+      addNode("A"),
+      addNode("B"),
+      addEdge("A", "B", { directed: true, weight: 4, label: "cost" }),
+    );
+
+    expect(state.edges[0]?.label).toBe("cost");
+  });
 });
 
 describe("applyCommand state changes", () => {
@@ -110,6 +174,28 @@ describe("applyCommand state changes", () => {
 
     expect(after.edges[0]?.state).toBe("active");
     expect(before.edges[0]?.state).toBe("default");
+  });
+
+  it("prefers the exact directed edge for state changes", () => {
+    const before = graphOf(
+      addNode("A"),
+      addNode("B"),
+      addEdge("A", "B"),
+      addEdge("A", "B", { directed: true }),
+      addEdge("B", "A", { directed: true }),
+    );
+    const after = applyCommand(before, {
+      kind: "setEdgeState",
+      source: "A",
+      target: "B",
+      state: "active",
+    });
+
+    expect(after.edges.map((edge) => [edge.id, edge.state])).toEqual([
+      ["A--B", "default"],
+      ["A->B", "active"],
+      ["B->A", "default"],
+    ]);
   });
 
   it("ignores state changes for unknown targets", () => {
@@ -155,6 +241,40 @@ describe("applyCommand removal", () => {
 
     expect(after.edges).toEqual([]);
     expect(after.nodes).toHaveLength(2);
+  });
+
+  it("removes the exact directed edge before the undirected edge", () => {
+    const state = graphOf(
+      addNode("A"),
+      addNode("B"),
+      addEdge("A", "B"),
+      addEdge("A", "B", { directed: true }),
+    );
+
+    const after = applyCommand(state, {
+      kind: "removeEdge",
+      source: "A",
+      target: "B",
+    });
+
+    expect(after.edges.map((edge) => edge.id)).toEqual(["A--B"]);
+  });
+
+  it("removes a directed edge using its exact direction", () => {
+    const state = graphOf(
+      addNode("A"),
+      addNode("B"),
+      addEdge("A", "B", { directed: true }),
+      addEdge("B", "A", { directed: true }),
+    );
+
+    const after = applyCommand(state, {
+      kind: "removeEdge",
+      source: "B",
+      target: "A",
+    });
+
+    expect(after.edges.map((edge) => edge.id)).toEqual(["A->B"]);
   });
 
   it("clears the whole graph", () => {

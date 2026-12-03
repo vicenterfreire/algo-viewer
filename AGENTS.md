@@ -23,6 +23,7 @@ project-specific details.
 | Editor | CodeMirror 6 | `docs/decisions/ADR-0006-editor-code-mirror.md` |
 | Quality gates | Vitest + `tsc --noEmit` + pre-commit hook | `docs/decisions/ADR-0007-tooling-and-quality-gates.md` |
 | Step playback | Cursor over the command log | `docs/decisions/ADR-0008-step-playback.md` |
+| Edge options | Per-edge `directed` / `weight` flags | `docs/decisions/ADR-0009-directed-weighted-edges.md` |
 
 Do not add a dependency, renderer, database, or backend without a new ADR and
 user approval.

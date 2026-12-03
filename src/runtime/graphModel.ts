@@ -1,9 +1,9 @@
 /**
  * Pure graph model shared by the worker (validation state) and the UI
- * (replay). ADR-0004.
+ * (replay). ADR-0004, ADR-0009.
  *
- * The MVP graph is undirected and unweighted. Edge identity is normalized so
- * A--B and B--A are the same edge.
+ * Undirected edges normalize to A--B. Directed edges are ordered A->B, so both
+ * directions can coexist. Weights are optional edge data.
  */
 
 export const NODE_STATES = ["default", "queued", "active", "visited"] as const;
@@ -19,12 +19,14 @@ export interface GraphNode {
 }
 
 export interface GraphEdge {
-  /** Normalized key: the two node ids in sorted order. */
+  /** Undirected: sorted `A--B`. Directed: ordered `A->B`. */
   id: string;
   source: string;
   target: string;
   label: string;
   state: EdgeState;
+  directed: boolean;
+  weight?: number;
 }
 
 export interface GraphState {
@@ -34,7 +36,14 @@ export interface GraphState {
 
 export type GraphCommand =
   | { kind: "addNode"; id: string; label?: string }
-  | { kind: "addEdge"; source: string; target: string; label?: string }
+  | {
+      kind: "addEdge";
+      source: string;
+      target: string;
+      label?: string;
+      directed?: boolean;
+      weight?: number;
+    }
   | { kind: "removeNode"; id: string }
   | { kind: "removeEdge"; source: string; target: string }
   | { kind: "setNodeState"; id: string; state: NodeState }
@@ -60,7 +69,15 @@ export function isEdgeState(value: unknown): value is EdgeState {
   );
 }
 
-export function edgeKey(source: string, target: string): string {
+export function edgeKey(
+  source: string,
+  target: string,
+  directed = false,
+): string {
+  if (directed) {
+    return `${source}->${target}`;
+  }
+
   return source < target ? `${source}--${target}` : `${target}--${source}`;
 }
 
@@ -71,13 +88,34 @@ export function findNode(
   return state.nodes.find((node) => node.id === id);
 }
 
+/**
+ * Looks up one edge. Without `directed`, an exact directed edge wins over the
+ * undirected edge so removal and state changes stay predictable (ADR-0009).
+ */
 export function findEdge(
   state: GraphState,
   source: string,
   target: string,
+  directed?: boolean,
 ): GraphEdge | undefined {
-  const key = edgeKey(source, target);
-  return state.edges.find((edge) => edge.id === key);
+  if (directed !== undefined) {
+    const key = edgeKey(source, target, directed);
+    return state.edges.find((edge) => edge.id === key);
+  }
+
+  return (
+    findEdge(state, source, target, true) ??
+    findEdge(state, source, target, false)
+  );
+}
+
+/** Uses the weight as the visible label when no explicit label is given. */
+export function resolveEdgeLabel(label?: string, weight?: number): string {
+  if (label !== undefined) {
+    return label;
+  }
+
+  return weight === undefined ? "" : String(weight);
 }
 
 /**
@@ -119,7 +157,10 @@ export function applyCommand(
         return state;
       }
 
-      if (findEdge(state, command.source, command.target)) {
+      const directed = command.directed ?? false;
+
+      // Identity is exact: A--B, A->B, and B->A are three different edges.
+      if (findEdge(state, command.source, command.target, directed)) {
         return state;
       }
 
@@ -128,11 +169,13 @@ export function applyCommand(
         edges: [
           ...state.edges,
           {
-            id: edgeKey(command.source, command.target),
+            id: edgeKey(command.source, command.target, directed),
             source: command.source,
             target: command.target,
-            label: command.label ?? "",
+            label: resolveEdgeLabel(command.label, command.weight),
             state: "default",
+            directed,
+            ...(command.weight === undefined ? {} : { weight: command.weight }),
           },
         ],
       };
@@ -153,15 +196,15 @@ export function applyCommand(
     }
 
     case "removeEdge": {
-      const key = edgeKey(command.source, command.target);
+      const edge = findEdge(state, command.source, command.target);
 
-      if (!state.edges.some((edge) => edge.id === key)) {
+      if (!edge) {
         return state;
       }
 
       return {
         nodes: state.nodes,
-        edges: state.edges.filter((edge) => edge.id !== key),
+        edges: state.edges.filter((candidate) => candidate.id !== edge.id),
       };
     }
 
@@ -179,16 +222,18 @@ export function applyCommand(
     }
 
     case "setEdgeState": {
-      const key = edgeKey(command.source, command.target);
+      const edge = findEdge(state, command.source, command.target);
 
-      if (!state.edges.some((edge) => edge.id === key)) {
+      if (!edge) {
         return state;
       }
 
       return {
         nodes: state.nodes,
-        edges: state.edges.map((edge) =>
-          edge.id === key ? { ...edge, state: command.state } : edge,
+        edges: state.edges.map((candidate) =>
+          candidate.id === edge.id
+            ? { ...candidate, state: command.state }
+            : candidate,
         ),
       };
     }

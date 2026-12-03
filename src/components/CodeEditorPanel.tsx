@@ -4,22 +4,32 @@ import { EditorState, Prec } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
 import { javascript } from "@codemirror/lang-javascript";
 import { oneDark } from "@codemirror/theme-one-dark";
+import type {
+  SampleDefinition,
+  SampleId,
+} from "../samples";
 import { algoEditorTheme } from "../theme/editor";
 
 interface CodeEditorPanelProps {
   value: string;
+  sampleId: SampleId;
+  samples: readonly SampleDefinition[];
   onChange: (value: string) => void;
+  onSampleChange: (id: string) => void;
   onRun: () => void;
   children?: ReactNode;
 }
 
 /**
  * CodeMirror 6 wrapper. Owns the EditorView lifecycle; the app owns the code
- * string (ADR-0006).
+ * string (ADR-0006) and the selected sample (ADR-0009).
  */
 export function CodeEditorPanel({
   value,
+  sampleId,
+  samples,
   onChange,
+  onSampleChange,
   onRun,
   children,
 }: CodeEditorPanelProps) {
@@ -104,7 +114,23 @@ export function CodeEditorPanel({
   return (
     <div className="panel panel--editor" aria-label="Code editor">
       <div className="panel__header">
-        <span className="panel__tab">algorithm.js</span>
+        <div className="editor-tabs">
+          <span className="panel__tab">algorithm.js</span>
+          <label className="sample-picker">
+            <span className="sample-picker__label">sample</span>
+            <select
+              className="sample-picker__select"
+              value={sampleId}
+              onChange={(event) => onSampleChange(event.target.value)}
+            >
+              {samples.map((sample) => (
+                <option key={sample.id} value={sample.id}>
+                  {sample.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
         <span className="panel__hint">
           <kbd>Ctrl</kbd>
           <span aria-hidden="true">/</span>

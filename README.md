@@ -6,8 +6,8 @@ Algo Viewer is a small playground for learning data structures and algorithms. T
 focuses on node-edge graphs: your code builds the graph and mutates its visual state
 through a tiny `graph` API, and the UI replays what happened, step by step.
 
-> Status: MVP complete. `main` holds the merged history; step-by-step playback is
-> the next planned task, see `CONTEXT.md` and `ROADMAP.md`.
+> Status: MVP plus playback and directed/weighted edges. `main` holds the merged
+> history; see `CONTEXT.md` and `ROADMAP.md` for what comes next.
 
 ## Quick start
 
@@ -17,9 +17,10 @@ npm run dev
 ```
 
 Open the printed local URL, press **Run** (or `Ctrl/Cmd + Enter`), and watch the sample
-breadth-first search run. Use the playback bar under the graph to pause, step
-forward/backward, or scrub; `←`/`→` and `Space` work when focus is not in the editor.
-Console output follows the selected step.
+run. Pick **Breadth-first search** or **Dijkstra shortest path** in the editor
+header. Use the playback bar under the graph to pause, step forward/backward, or
+scrub; `←`/`→` and `Space` work when focus is not in the editor. Console output
+follows the selected step.
 
 ## The `graph` API
 
@@ -27,7 +28,7 @@ Inside the editor you can call:
 
 ```js
 graph.addNode(id, { label });
-graph.addEdge(from, to, { label });
+graph.addEdge(from, to, { label, directed, weight });
 graph.removeNode(id);
 graph.removeEdge(from, to);
 graph.setNodeState(id, "default" | "active" | "visited" | "queued");
@@ -37,8 +38,18 @@ graph.clear();
 console.log("anything");
 ```
 
-The graph is undirected and unweighted for the MVP. Edges are unique, so
-`addEdge("A", "B")` and `addEdge("B", "A")` refer to the same edge.
+Edges are undirected and unweighted by default. Add `{ directed: true }` for an
+arrow and `{ weight: 4 }` for an edge cost; the weight becomes the label when
+you do not pass one:
+
+```js
+graph.addEdge("A", "B", { directed: true, weight: 4 });
+```
+
+Edge identity is exact: undirected `A--B` normalizes direction, while directed
+`A->B` is distinct from `B->A` and can coexist with the undirected edge.
+`removeEdge(from, to)` and `setEdgeState(from, to, state)` act on the exact
+directed edge first, then the undirected edge.
 
 Your code runs in a Web Worker with a time limit, so an accidental infinite loop
 does not freeze the page.

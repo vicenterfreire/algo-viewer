@@ -4,28 +4,28 @@
 
 A single page with two panels:
 
-- **Left:** a JavaScript code editor preloaded with a BFS example.
+- **Left:** a JavaScript code editor with BFS and Dijkstra samples.
 - **Right:** a node-edge graph canvas that animates the algorithm's commands.
 
 The user presses **Run** (`Ctrl/Cmd + Enter`). The snippet executes in a Web
 Worker against a small `graph` API, returns an ordered command log, and the UI
 replays that log on the canvas while console output appears below the editor.
 After the first pass, a playback bar steps forward/backward, pauses, and scrubs
-through the recorded history; console output follows the cursor.
+through the recorded history; console output follows the cursor. Edges can be
+directed and weighted.
 
 Related decisions: ADR-0001 (stack), ADR-0002 (rendering), ADR-0003 (worker),
 ADR-0004 (API contract), ADR-0005 (MVP scope/UX), ADR-0006 (editor),
-ADR-0007 (quality gates), ADR-0008 (step playback).
+ADR-0007 (quality gates), ADR-0008 (step playback), ADR-0009 (edge options).
 
 ## 2. User value / problem solved
 
 Learning graph algorithms is abstract. Reading BFS pseudocode does not show why
 the queue matters or how "visited" spreads. This tool closes the loop between
 code and picture: write real JavaScript, watch the graph change, see the
-console, and recover from errors without leaving the page.
-
-The MVP validates the core loop before investing in playback, directed graphs,
-or visual editing.
+console, and recover from errors without leaving the page. Directed and
+weighted edges extend the same loop to shortest-path algorithms such as
+Dijkstra.
 
 ## 3. Scope (in / out)
 
@@ -33,10 +33,11 @@ or visual editing.
 
 - Vite + React + TypeScript single-page app.
 - CodeMirror editor with JavaScript highlighting and line numbers.
-- Preloaded BFS sample that builds a small undirected graph.
+- Preloaded BFS and Dijkstra samples with a sample picker in the editor header.
 - Worker execution with a 3 second timeout and friendly errors.
 - `graph` API: addNode, addEdge, removeNode, removeEdge, setNodeState,
   setEdgeState, clear.
+- Per-edge options: `directed`, `weight`, and `label`; arrows and weight labels.
 - Node states: default, queued, active, visited.
 - Edge states: default, active, visited.
 - Command log replay with adaptive pacing and stable layout.
@@ -52,7 +53,6 @@ or visual editing.
 ### Out
 
 - Breakpoints, call-stack inspection, or a line-by-line JS debugger.
-- Directed or weighted graphs.
 - Editing the graph by mouse; dragging nodes.
 - Persistence, sharing, accounts, backend.
 - Async snippets or multiple files.
@@ -80,7 +80,7 @@ threat model (see ADR-0003).
 | TASK-005 | Graph visualization | Cytoscape adapter, radial layout, replay, tests |
 | TASK-006 | Run orchestration | Wire run flow, status, console, error banner, polish |
 | TASK-007 | Step playback | Play/pause/prev/next/scrub over the command log |
-| TASK-008 | Directed/weighted | Arrows, weights, API extension (future) |
+| TASK-008 | Directed/weighted | Per-edge flags, arrows, weights, Dijkstra sample |
 | TASK-009 | Visual editing | Canvas-driven graph building (future) |
 
 Detailed status lives in `CONTEXT.md`.
@@ -112,6 +112,15 @@ Detailed status lives in `CONTEXT.md`.
 16. `←`/`→` and `Space` control playback when focus is outside the editor and
     form controls.
 17. Running again resets the cursor to 0 and autoplays the new log.
+18. `graph.addEdge("A", "B", { directed: true, weight: 4 })` draws an arrow and
+    labels the edge with `4` when no label is given.
+19. Undirected `A--B`, directed `A->B`, and directed `B->A` are distinct; the
+    first two can coexist in one run.
+20. `removeEdge(from, to)` and `setEdgeState(from, to, state)` act on the exact
+    directed edge first, then the undirected edge.
+21. Invalid `directed` or `weight` values stop the run with a short message.
+22. Selecting a sample replaces the editor code and resets the run, graph,
+    console, and playback cursor.
 
 ## 6a. Acceptance evidence
 
@@ -146,6 +155,21 @@ is verified visually rather than by unit tests, per ADR-0002 and ADR-0007.
 | Re-run | Cursor resets to 0 and autoplays (step 6 after 500 ms) |
 | Browser console | No errors |
 
+### Directed and weighted edges — 2026-12-03, `feature/directed-weighted`
+
+| Check | Result |
+|---|---|
+| `npm run verify` | Pass — type-check clean, 68 tests across 7 files |
+| `npm run build` | Pass — bundle 1,189.96 kB (gzip 384.53 kB); warning accepted |
+| BFS regression | 7 nodes, 6 edges, all undirected (`target-arrow-shape: none`), 58 steps, 9 console lines |
+| Sample picker reset | Selecting Dijkstra sets status "Ready", playback "no run yet", console "quiet", graph 0 nodes / 0 edges |
+| Dijkstra graph | 5 nodes, 6 directed edges; every edge has class `directed` and `target-arrow-shape: triangle` |
+| Dijkstra weights | Edge labels are `4, 2, 1, 5, 8, 3` for `A->B, A->C, C->B, B->D, C->D, D->E` |
+| Edge state colors | All visited edges use the teal arrow color (`rgb(91, 214, 196)`), and all five nodes end `visited` |
+| Dijkstra playback | 40 steps, 13 console lines at the end |
+| Mobile (390×844) | 0px horizontal overflow; sample picker is 168px wide and stays inside the header |
+| Browser console | No errors on desktop or mobile |
+
 ## 7. Mermaid diagrams
 
 ### Architecture
@@ -161,6 +185,10 @@ flowchart LR
     CON[Console]
     GP[GraphViewPanel]
     PC[PlaybackControls]
+    SP[Sample picker]
+  end
+  subgraph Samples["Sample registry"]
+    SMP[BFS + Dijkstra snippets]
   end
   subgraph Worker["Web Worker (3s timeout)"]
     API[GraphRecorder API + validation]
@@ -173,6 +201,9 @@ flowchart LR
   end
 
   ED -->|code string| APP
+  SMP --> SP
+  SP -->|sample selection| APP
+  APP -->|code| ED
   TB -->|run| APP
   APP -->|postMessage code| API
   API --> RED
@@ -188,7 +219,7 @@ flowchart LR
   GP --> PC
   GP --> LAY
   GP --> REN
-  REN -->|state colors| CANVAS[(Graph canvas)]
+  REN -->|arrows, weights, state colors| CANVAS[(Graph canvas)]
 ```
 
 ### Run flow

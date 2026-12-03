@@ -19,6 +19,8 @@ export interface AddNodeOptions {
 
 export interface AddEdgeOptions {
   label?: string | number;
+  directed?: boolean;
+  weight?: number;
 }
 
 /** The API exposed to user snippets as `graph`. */
@@ -70,7 +72,7 @@ export function createGraphRecorder(): GraphRecorder {
 
   function requireEdge(source: string, target: string): void {
     if (!findEdge(state, source, target)) {
-      throw new Error(`Edge "${source}--${target}" does not exist.`);
+      throw new Error(`Edge "${source}" to "${target}" does not exist.`);
     }
   }
 
@@ -94,6 +96,8 @@ export function createGraphRecorder(): GraphRecorder {
     addEdge(rawSource, rawTarget, options) {
       const source = toNodeId(rawSource);
       const target = toNodeId(rawTarget);
+      const directed = toDirected(options?.directed);
+      const weight = toWeight(options?.weight);
 
       if (source === target) {
         throw new Error(`Cannot connect node "${source}" to itself.`);
@@ -107,8 +111,8 @@ export function createGraphRecorder(): GraphRecorder {
         );
       }
 
-      // Undirected edges are unique: adding B--A after A--B is a quiet no-op.
-      if (findEdge(state, source, target)) {
+      // Identity is exact: A--B, A->B, and B->A are three different edges.
+      if (findEdge(state, source, target, directed)) {
         return;
       }
 
@@ -117,6 +121,8 @@ export function createGraphRecorder(): GraphRecorder {
         source,
         target,
         label: toOptionalLabel(options?.label),
+        ...(directed ? { directed: true } : {}),
+        ...(weight === undefined ? {} : { weight }),
       });
     },
 
@@ -196,4 +202,28 @@ function toOptionalLabel(value: unknown): string | undefined {
   }
 
   return String(value);
+}
+
+function toDirected(value: unknown): boolean {
+  if (value === undefined || value === null) {
+    return false;
+  }
+
+  if (typeof value !== "boolean") {
+    throw new Error('The "directed" option must be true or false.');
+  }
+
+  return value;
+}
+
+function toWeight(value: unknown): number | undefined {
+  if (value === undefined || value === null) {
+    return undefined;
+  }
+
+  if (typeof value !== "number" || !Number.isFinite(value)) {
+    throw new Error('The "weight" option must be a finite number, e.g. 4.');
+  }
+
+  return value;
 }

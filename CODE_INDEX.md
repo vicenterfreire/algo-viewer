@@ -10,25 +10,27 @@ Consult this before searching. Update on every file add, move, or rename.
 | Roadmap | ROADMAP.md | Post-MVP ideas | — |
 | Entry | src/main.tsx | Mounts React into `#root` | `createRoot` |
 | App shell | src/App.tsx | Run orchestration, playback state/timer/shortcuts, status, console/error wiring | `App`, `RunState` |
-| Editor panel | src/components/CodeEditorPanel.tsx | CodeMirror wrapper, run shortcut, slot for API reference | `CodeEditorPanel` |
+| Editor panel | src/components/CodeEditorPanel.tsx | CodeMirror wrapper, sample picker, run shortcut, slot for API reference | `CodeEditorPanel` |
 | Console panel | src/components/ConsolePanel.tsx | Cursor-filtered run logs + friendly error banner | `ConsolePanel` |
 | API reference | src/components/ApiReference.tsx | Collapsible `graph` API cheat sheet | `ApiReference` |
 | Playback controls | src/components/PlaybackControls.tsx | Play/pause, prev/next, scrubber, step label | `PlaybackControls` |
 | Sample | src/samples/breadthFirstSearch.ts | Preloaded BFS snippet | `breadthFirstSearchSample` |
+| Sample | src/samples/dijkstra.ts | Preloaded directed/weighted Dijkstra snippet | `dijkstraSample` |
+| Samples | src/samples/index.ts | Sample registry, ids, default, lookup | `samples`, `defaultSample`, `findSample`, `SampleId` |
 | Editor theme | src/theme/editor.ts | One Dark overrides for app palette | `algoEditorTheme` |
 | Protocol | src/runtime/protocol.ts | Worker request/response + console/error types | `SandboxRequest`, `SandboxResponse`, `ConsoleEntry`, `RuntimeError` |
-| Graph model | src/runtime/graphModel.ts | Pure graph state, commands, reducer, edge identity | `GraphCommand`, `applyCommand`, `deriveGraphState`, `edgeKey` |
+| Graph model | src/runtime/graphModel.ts | Pure graph state, commands, reducer, directed/weighted edge identity | `GraphCommand`, `applyCommand`, `deriveGraphState`, `edgeKey`, `findEdge`, `resolveEdgeLabel` |
 | Recorder | src/runtime/graphRecorder.ts | Validates and records `graph` API calls | `createGraphRecorder`, `GraphApi` |
 | Snippet executor | src/runtime/executeSnippet.ts | Runs a snippet, captures console + errors | `executeSnippet`, `formatLogValue` |
 | Worker entry | src/runtime/sandboxWorker.ts | Dedicated worker message loop | `workerScope.onmessage` |
 | Runner | src/runtime/runner.ts | Main-thread worker lifecycle, timeout, cancellation | `runInSandbox`, `SandboxResult` |
 | Test config | vitest.config.ts | Node-environment unit tests | `defineConfig` |
-| Tests | tests/graphModel.test.ts | Reducer behavior | 14 cases |
-| Tests | tests/graphRecorder.test.ts | Validation + command order | 11 cases |
-| Tests | tests/executeSnippet.test.ts | Execution, console, errors, async | 7 cases |
+| Tests | tests/graphModel.test.ts | Reducer, edge identity, directed/weighted behavior | 22 cases |
+| Tests | tests/graphRecorder.test.ts | Validation + command order + edge options | 15 cases |
+| Tests | tests/executeSnippet.test.ts | Execution, console, errors, async, edge options | 8 cases |
 | Layout | src/visualization/layout.ts | Radial node positions + viewport fitting | `collectNodeIds`, `computeRadialLayout`, `computeViewport` |
 | Replay pace | src/visualization/replay.ts | Adaptive per-step delay | `stepDelayMs` |
-| Graph renderer | src/visualization/graphRenderer.ts | Cytoscape adapter and styles | `GraphRenderer` |
+| Graph renderer | src/visualization/graphRenderer.ts | Cytoscape adapter, arrowheads, weight labels, styles | `GraphRenderer` |
 | Graph panel | src/components/GraphViewPanel.tsx | Canvas mount, cursor-driven command prefix, legend, empty state | `GraphViewPanel`, `GraphRun` |
 | Player | src/visualization/player.ts | Playback cursor math + console filtering | `PlaybackState`, `clampStep`, `stepBack`, `stepForward`, `visibleConsoleLogs`, `formatStepLabel` |
 | Tests | tests/layout.test.ts | Layout + viewport math | 9 cases |
@@ -47,5 +49,4 @@ Consult this before searching. Update on every file add, move, or rename.
 
 | Task | Planned modules |
 |---|---|
-| TASK-008 | Directed/weighted edge extension in `src/runtime/graphModel.ts` + renderer styles |
 | TASK-009 | Canvas-to-code editing layer (needs ADR) |

@@ -3,7 +3,12 @@ import { ApiReference } from "./components/ApiReference";
 import { CodeEditorPanel } from "./components/CodeEditorPanel";
 import { ConsolePanel } from "./components/ConsolePanel";
 import { GraphViewPanel, type GraphRun } from "./components/GraphViewPanel";
-import { breadthFirstSearchSample } from "./samples/breadthFirstSearch";
+import {
+  defaultSample,
+  findSample,
+  samples,
+  type SampleId,
+} from "./samples";
 import type { ConsoleEntry, RuntimeError } from "./runtime/protocol";
 import { runInSandbox } from "./runtime/runner";
 import { formatDuration } from "./utils/format";
@@ -23,7 +28,8 @@ type RunState =
   | { kind: "error"; error: RuntimeError; durationMs: number };
 
 export default function App() {
-  const [code, setCode] = useState(breadthFirstSearchSample);
+  const [sampleId, setSampleId] = useState<SampleId>(defaultSample.id);
+  const [code, setCode] = useState<string>(defaultSample.code);
   const [runState, setRunState] = useState<RunState>({ kind: "idle" });
   const [graphRun, setGraphRun] = useState<GraphRun | null>(null);
   const [logs, setLogs] = useState<ConsoleEntry[]>([]);
@@ -173,6 +179,23 @@ export default function App() {
     }));
   };
 
+  const handleSampleChange = (id: string) => {
+    const sample = findSample(id);
+
+    if (!sample || sample.id === sampleId) {
+      return;
+    }
+
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setSampleId(sample.id);
+    setCode(sample.code);
+    setRunState({ kind: "idle" });
+    setGraphRun(null);
+    setLogs([]);
+    setPlayback({ step: 0, isPlaying: false });
+  };
+
   const handleRun = async () => {
     if (isRunning) {
       return;
@@ -292,7 +315,10 @@ export default function App() {
         <div className="workspace__column">
           <CodeEditorPanel
             value={code}
+            sampleId={sampleId}
+            samples={samples}
             onChange={setCode}
+            onSampleChange={handleSampleChange}
             onRun={handleRun}
           >
             <ApiReference />

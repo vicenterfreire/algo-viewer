@@ -12,7 +12,7 @@ leave a task `in-progress` without a concrete next step.
 | TASK-005 | Graph visualization | done |
 | TASK-006 | Run orchestration and polish | done |
 | TASK-007 | Step-by-step playback | done |
-| TASK-008 | Directed and weighted graphs | pending |
+| TASK-008 | Directed and weighted graphs | done |
 | TASK-009 | Visual graph editing | pending |
 
 ---
@@ -169,17 +169,23 @@ leave a task `in-progress` without a concrete next step.
 
 ### TASK-008: Directed and weighted graphs
 
-- Feature: `docs/features/live-graph-sandbox.md` (phase 2)
-- Status: pending
-- Context: MVP graph is undirected/unweighted by ADR-0004.
+- Feature: `docs/features/live-graph-sandbox.md`
+- Status: done
+- Context: MVP graph was undirected/unweighted by ADR-0004.
 - Problem solved: Supports shortest-path and traversal algorithms that need
   direction and weights.
-- Architecture design: New ADR required. Extend command types and edge
-  identity; arrows and weight labels in Cytoscape.
-- Acceptance criteria: `graph.addEdge(from, to, { directed, weight })` or
-  equivalent approved API; visual arrows/weights; tests updated.
-- Next steps: Propose API shape and ADR to the user.
-- Notes: Do not start without approval.
+- Architecture design: ADR-0009 (approved 2026-12-03). Per-edge
+  `{ directed, weight }` options; exact `A--B` / `A->B` identities; directed
+  resolution first for removal and state changes; Cytoscape arrows; Dijkstra
+  sample with an editor-header sample picker.
+- Acceptance criteria: `graph.addEdge(from, to, { directed, weight })`; visual
+  arrows/weights; directed and undirected edges can coexist; sample picker
+  resets run state; tests and docs updated.
+- Next steps: Start TASK-009 only after the user approves an interaction design.
+- Notes: Evidence: `npm run verify` (68 tests), `npm run build`, and headless
+  Edge smoke. Verified BFS still runs, the Dijkstra sample draws directed
+  weighted arrows, the picker resets the graph and status, playback follows the
+  new log, and the browser console is clean.
 
 ---
 

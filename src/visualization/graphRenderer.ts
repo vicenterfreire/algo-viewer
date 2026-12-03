@@ -1,5 +1,9 @@
 import cytoscape from "cytoscape";
-import { edgeKey, type GraphCommand } from "../runtime/graphModel";
+import {
+  edgeKey,
+  resolveEdgeLabel,
+  type GraphCommand,
+} from "../runtime/graphModel";
 import { computeViewport, type PositionMap, type Viewport } from "./layout";
 
 const EDGE_ELEMENT_PREFIX = "edge:";
@@ -63,7 +67,7 @@ const graphStyles: cytoscape.StylesheetJson = [
       "text-background-color": "#171a20",
       "text-background-opacity": 0.85,
       "text-background-padding": "2px",
-      "transition-property": "line-color, width",
+      "transition-property": "line-color, width, target-arrow-color",
       "transition-duration": 180,
     },
   },
@@ -79,6 +83,26 @@ const graphStyles: cytoscape.StylesheetJson = [
     style: {
       "line-color": "#5bd6c4",
       width: 2.5,
+    },
+  },
+  {
+    selector: "edge.directed",
+    style: {
+      "target-arrow-shape": "triangle",
+      "target-arrow-color": "#3a4352",
+      "arrow-scale": 0.8,
+    },
+  },
+  {
+    selector: "edge.directed[state = 'active']",
+    style: {
+      "target-arrow-color": "#f2b263",
+    },
+  },
+  {
+    selector: "edge.directed[state = 'visited']",
+    style: {
+      "target-arrow-color": "#5bd6c4",
     },
   },
 ];
@@ -147,7 +171,8 @@ export class GraphRenderer {
       }
 
       case "addEdge": {
-        const id = edgeElementId(command.source, command.target);
+        const directed = command.directed ?? false;
+        const id = edgeElementId(command.source, command.target, directed);
 
         if (this.cy.getElementById(id).nonempty()) {
           return;
@@ -162,11 +187,12 @@ export class GraphRenderer {
 
         this.cy.add({
           group: "edges",
+          classes: directed ? "directed" : "",
           data: {
             id,
             source: command.source,
             target: command.target,
-            label: command.label ?? "",
+            label: resolveEdgeLabel(command.label, command.weight),
             state: "default",
           },
         });
@@ -178,9 +204,7 @@ export class GraphRenderer {
         return;
 
       case "removeEdge":
-        this.cy.getElementById(
-          edgeElementId(command.source, command.target),
-        ).remove();
+        this.resolveEdge(command.source, command.target).remove();
         return;
 
       case "setNodeState":
@@ -188,9 +212,10 @@ export class GraphRenderer {
         return;
 
       case "setEdgeState":
-        this.cy
-          .getElementById(edgeElementId(command.source, command.target))
-          .data("state", command.state);
+        this.resolveEdge(command.source, command.target).data(
+          "state",
+          command.state,
+        );
         return;
 
       case "clear":
@@ -203,11 +228,31 @@ export class GraphRenderer {
     this.cy.destroy();
   }
 
+  /** Matches the model: a directed edge wins over the undirected edge. */
+  private resolveEdge(
+    source: string,
+    target: string,
+  ): cytoscape.CollectionReturnValue {
+    const directed = this.cy.getElementById(
+      edgeElementId(source, target, true),
+    );
+
+    if (directed.nonempty()) {
+      return directed;
+    }
+
+    return this.cy.getElementById(edgeElementId(source, target, false));
+  }
+
   private applyViewport(viewport: Viewport): void {
     this.cy.viewport(viewport);
   }
 }
 
-function edgeElementId(source: string, target: string): string {
-  return `${EDGE_ELEMENT_PREFIX}${edgeKey(source, target)}`;
+function edgeElementId(
+  source: string,
+  target: string,
+  directed: boolean,
+): string {
+  return `${EDGE_ELEMENT_PREFIX}${edgeKey(source, target, directed)}`;
 }

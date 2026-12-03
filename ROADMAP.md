@@ -13,11 +13,12 @@ scope until the MVP is done and approved.
 - Friendly errors, including infinite-loop timeout.
 - **Step playback**: play/pause, previous/next, scrubber, and a step counter.
   Console lines follow the cursor; `←`/`→` and `Space` work outside the editor.
+- **Directed and weighted edges**: `{ directed: true, weight }`, arrowheads,
+  weight labels, and a sample picker with BFS and Dijkstra.
 
 ## Next
 
-- **Directed and weighted graphs**: arrows, weights, and matching state colors.
-- **Algorithm library**: BFS, DFS, Dijkstra, topological sort, union-find.
+- **Algorithm library**: DFS, topological sort, union-find, and more samples.
 - **Editor intelligence**: autocomplete and hover docs for the `graph` API.
 - **Shareable snippets**: encode code + graph in the URL.
 - **Local persistence**: remember the last snippet per browser.

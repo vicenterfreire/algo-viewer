@@ -39,7 +39,10 @@ Node states:
 - **active** — warm amber fill, dark text.
 - **visited** — teal fill, light text.
 
-Edge states mirror the node palette at lower saturation.
+Edge states mirror the node palette at lower saturation. Directed edges add a
+small arrowhead in the same color as the line; weighted edges show the weight
+as a monospace label on a dark chip. Undirected edges keep the current plain
+line.
 
 ## Typography
 
@@ -55,7 +58,7 @@ flowchart TB
   H[Header: mark, title, Run button, status]
   subgraph Main["Split workspace"]
     direction LR
-    L["Editor panel<br/>tab, code, API hint, console"]
+    L["Editor panel<br/>tab, sample picker, code, API hint, console"]
     R["Graph panel<br/>legend, step count, canvas"]
   end
   H --> Main
@@ -69,6 +72,9 @@ flowchart TB
   The graph panel spans the full column height on desktop.
 - Graph canvas keeps a minimum height of 360px on mobile.
 - Empty canvas shows a short hint and a tiny illustration made of dots/edges.
+- The editor header keeps the `algorithm.js` tab, then a small compact sample
+  picker (BFS / Dijkstra), then the run shortcut hint. It uses the same muted
+  mono treatment as the rest of the chrome.
 - An expandable `graph API` strip sits at the bottom of the editor panel so the
   cheat sheet is available without leaving the page.
 - A playback strip sits under the graph canvas: small ghost buttons for
@@ -95,3 +101,6 @@ flowchart TB
 - Empty console: "console.log output shows up here."
 - Playback: "Step 12 / 58"; console count "3 / 9 lines" while paused mid-run;
   "No console output at this step." when the cursor is before the first log.
+- Samples: "Breadth-first search" and "Dijkstra shortest path" in the picker.
+- Edge options: `directed: true` and `weight` in the API hint; the weight label
+  is the cost when no custom label is provided.

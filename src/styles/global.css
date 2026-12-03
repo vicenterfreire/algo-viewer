@@ -63,6 +63,7 @@ body::before {
 
 button,
 input,
+select,
 textarea {
   font: inherit;
   color: inherit;
@@ -264,6 +265,45 @@ p {
   font-family: var(--font-mono);
   font-size: 10.5px;
   box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.25);
+}
+
+.editor-tabs {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  gap: 14px;
+  min-width: 0;
+}
+
+.sample-picker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.sample-picker__label {
+  color: #6f7a8c;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sample-picker__select {
+  min-width: 0;
+  max-width: 178px;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel-2);
+  color: #c6cedd;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  cursor: pointer;
+}
+
+.sample-picker__select:hover {
+  border-color: var(--border-strong);
 }
 
 .code-editor {
@@ -826,6 +866,18 @@ p {
     gap: 10px;
   }
 
+  .panel--editor .panel__hint {
+    display: none;
+  }
+
+  .sample-picker {
+    flex: none;
+  }
+
+  .sample-picker__select {
+    min-width: 150px;
+  }
+
   .brand {
     gap: 10px;
   }
@@ -859,5 +911,16 @@ p {
 
   .graph-steps {
     font-size: 10px;
+  }
+}
+
+@media (max-width: 400px) {
+  .sample-picker__label {
+    display: none;
+  }
+
+  .sample-picker__select {
+    min-width: 140px;
+    max-width: 168px;
   }
 }

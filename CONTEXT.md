@@ -6,8 +6,8 @@ leave a task `in-progress` without a concrete next step.
 | Task | Title | Status |
 |---|---|---|
 | TASK-001 | Governance bootstrap | done |
-| TASK-002 | App scaffold | in-progress |
-| TASK-003 | Editor panel | pending |
+| TASK-002 | App scaffold | done |
+| TASK-003 | Editor panel | in-progress |
 | TASK-004 | Sandbox runtime | pending |
 | TASK-005 | Graph visualization | pending |
 | TASK-006 | Run orchestration and polish | pending |
@@ -38,7 +38,7 @@ leave a task `in-progress` without a concrete next step.
 ### TASK-002: App scaffold
 
 - Feature: `docs/features/live-graph-sandbox.md`
-- Status: in-progress
+- Status: done
 - Context: Governance docs exist; no package manifest or source tree yet.
 - Problem solved: Establishes the Vite + React + TypeScript build and the
   two-panel shell so later tasks plug into stable entry points.
@@ -47,16 +47,18 @@ leave a task `in-progress` without a concrete next step.
 - Acceptance criteria: `npm install`, `npm run dev`, `npm run build` work;
   header and two empty panels visible; styles use the design tokens from
   `docs/design/visual-direction.md`; `CODE_INDEX.md` lists new files.
-- Next steps: Scaffold Vite config, entry files, `App` shell, global styles,
-  then commit.
-- Notes: Dependencies: react, react-dom, vite, typescript, @vitejs/plugin-react.
+- Next steps: Start TASK-003.
+- Notes: Evidence: `npm run typecheck` and `npm run build` pass; shell renders
+  the approved two-panel layout. Installed the full approved dependency set
+  (React, Cytoscape, CodeMirror, Vitest) in this task so later tasks only add
+  code.
 
 ---
 
 ### TASK-003: Editor panel
 
 - Feature: `docs/features/live-graph-sandbox.md`
-- Status: pending
+- Status: in-progress
 - Context: App shell exists (after TASK-002); sample BFS string not yet
   authored.
 - Problem solved: Gives users a real code-editing surface with highlighting,

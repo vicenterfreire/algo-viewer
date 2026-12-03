@@ -22,6 +22,7 @@ project-specific details.
 | Code ↔ graph contract | Imperative command log | `docs/decisions/ADR-0004-graph-api-contract.md` |
 | Editor | CodeMirror 6 | `docs/decisions/ADR-0006-editor-code-mirror.md` |
 | Quality gates | Vitest + `tsc --noEmit` + pre-commit hook | `docs/decisions/ADR-0007-tooling-and-quality-gates.md` |
+| Step playback | Cursor over the command log | `docs/decisions/ADR-0008-step-playback.md` |
 
 Do not add a dependency, renderer, database, or backend without a new ADR and
 user approval.

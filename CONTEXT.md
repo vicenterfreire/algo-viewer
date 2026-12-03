@@ -11,7 +11,7 @@ leave a task `in-progress` without a concrete next step.
 | TASK-004 | Sandbox runtime | done |
 | TASK-005 | Graph visualization | done |
 | TASK-006 | Run orchestration and polish | done |
-| TASK-007 | Step-by-step playback | pending |
+| TASK-007 | Step-by-step playback | done |
 | TASK-008 | Directed and weighted graphs | pending |
 | TASK-009 | Visual graph editing | pending |
 
@@ -147,17 +147,23 @@ leave a task `in-progress` without a concrete next step.
 
 ### TASK-007: Step-by-step playback
 
-- Feature: `docs/features/live-graph-sandbox.md` (phase 2)
-- Status: pending
+- Feature: `docs/features/live-graph-sandbox.md`
+- Status: done
 - Context: Command log already ordered and console lines indexed by command.
 - Problem solved: Lets learners pause, scrub, and inspect the algorithm instead
   of only watching it once.
-- Architecture design: New ADR required. Likely a player component driving the
-  existing `GraphRenderer` via a snapshot cursor over the command log.
+- Architecture design: ADR-0008 (approved 2026-12-03). App owns
+  `PlaybackState`; `GraphViewPanel` renders the command prefix for the cursor;
+  `PlaybackControls` drives seek/play; console filters by step; pure helpers in
+  `src/visualization/player.ts`.
 - Acceptance criteria: play/pause, previous/next, scrubber; console filters to
-  the cursor; state matches reducer at every step.
-- Next steps: Write ADR + feature update, get approval, then implement.
-- Notes: Deferred by ADR-0005.
+  the cursor; graph state matches the command prefix at every step.
+- Next steps: Start TASK-008 only after the user approves an API/ADR.
+- Notes: Evidence: `npm run verify` (55 tests), `npm run build`, and headless
+  Edge smoke. Verified pause holds the cursor, next/prev move one step, scrubber
+  Home/End reach 0/58, console reads "0 / 9 lines" at 0 and 9 lines at 58,
+  `←`/`→`/`Space` work outside the editor, re-run resets and autoplays, and the
+  browser console is clean.
 
 ---
 

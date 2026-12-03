@@ -9,10 +9,11 @@ Consult this before searching. Update on every file add, move, or rename.
 | Task board | CONTEXT.md | Task registry and handoff | — |
 | Roadmap | ROADMAP.md | Post-MVP ideas | — |
 | Entry | src/main.tsx | Mounts React into `#root` | `createRoot` |
-| App shell | src/App.tsx | Run orchestration, status, console/error wiring, layout | `App`, `RunState` |
+| App shell | src/App.tsx | Run orchestration, playback state/timer/shortcuts, status, console/error wiring | `App`, `RunState` |
 | Editor panel | src/components/CodeEditorPanel.tsx | CodeMirror wrapper, run shortcut, slot for API reference | `CodeEditorPanel` |
-| Console panel | src/components/ConsolePanel.tsx | Run logs + friendly error banner | `ConsolePanel` |
+| Console panel | src/components/ConsolePanel.tsx | Cursor-filtered run logs + friendly error banner | `ConsolePanel` |
 | API reference | src/components/ApiReference.tsx | Collapsible `graph` API cheat sheet | `ApiReference` |
+| Playback controls | src/components/PlaybackControls.tsx | Play/pause, prev/next, scrubber, step label | `PlaybackControls` |
 | Sample | src/samples/breadthFirstSearch.ts | Preloaded BFS snippet | `breadthFirstSearchSample` |
 | Editor theme | src/theme/editor.ts | One Dark overrides for app palette | `algoEditorTheme` |
 | Protocol | src/runtime/protocol.ts | Worker request/response + console/error types | `SandboxRequest`, `SandboxResponse`, `ConsoleEntry`, `RuntimeError` |
@@ -28,9 +29,11 @@ Consult this before searching. Update on every file add, move, or rename.
 | Layout | src/visualization/layout.ts | Radial node positions + viewport fitting | `collectNodeIds`, `computeRadialLayout`, `computeViewport` |
 | Replay pace | src/visualization/replay.ts | Adaptive per-step delay | `stepDelayMs` |
 | Graph renderer | src/visualization/graphRenderer.ts | Cytoscape adapter and styles | `GraphRenderer` |
-| Graph panel | src/components/GraphViewPanel.tsx | Canvas mount, replay timers, legend, empty state | `GraphViewPanel`, `GraphRun` |
+| Graph panel | src/components/GraphViewPanel.tsx | Canvas mount, cursor-driven command prefix, legend, empty state | `GraphViewPanel`, `GraphRun` |
+| Player | src/visualization/player.ts | Playback cursor math + console filtering | `PlaybackState`, `clampStep`, `stepBack`, `stepForward`, `visibleConsoleLogs`, `formatStepLabel` |
 | Tests | tests/layout.test.ts | Layout + viewport math | 9 cases |
 | Tests | tests/replay.test.ts | Replay pacing | 4 cases |
+| Tests | tests/player.test.ts | Cursor, console filtering, labels | 6 cases |
 | Formatting | src/utils/format.ts | Human-friendly durations | `formatDuration` |
 | Tests | tests/format.test.ts | Duration formatting | 4 cases |
 | Styles | src/styles/global.css | Design tokens, layout, responsive rules | CSS variables, `.workspace`, `.panel` |
@@ -44,6 +47,5 @@ Consult this before searching. Update on every file add, move, or rename.
 
 | Task | Planned modules |
 |---|---|
-| TASK-007 | `src/components/PlaybackControls.tsx`, `src/visualization/player.ts`, `tests/player.test.ts` |
 | TASK-008 | Directed/weighted edge extension in `src/runtime/graphModel.ts` + renderer styles |
 | TASK-009 | Canvas-to-code editing layer (needs ADR) |

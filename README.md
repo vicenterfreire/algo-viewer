@@ -17,7 +17,9 @@ npm run dev
 ```
 
 Open the printed local URL, press **Run** (or `Ctrl/Cmd + Enter`), and watch the sample
-breadth-first search run.
+breadth-first search run. Use the playback bar under the graph to pause, step
+forward/backward, or scrub; `←`/`→` and `Space` work when focus is not in the editor.
+Console output follows the selected step.
 
 ## The `graph` API
 

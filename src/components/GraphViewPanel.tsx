@@ -1,8 +1,13 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import type { GraphCommand } from "../runtime/graphModel";
 import { GraphRenderer } from "../visualization/graphRenderer";
 import { collectNodeIds, computeRadialLayout } from "../visualization/layout";
-import { stepDelayMs } from "../visualization/replay";
+import {
+  clampStep,
+  formatStepLabel,
+  type PlaybackState,
+} from "../visualization/player";
+import { PlaybackControls } from "./PlaybackControls";
 
 export interface GraphRun {
   id: number;
@@ -11,17 +16,29 @@ export interface GraphRun {
 
 interface GraphViewPanelProps {
   run: GraphRun | null;
+  playback: PlaybackState;
+  onPlayPause: () => void;
+  onStepBack: () => void;
+  onStepForward: () => void;
+  onSeek: (step: number) => void;
 }
 
 /**
- * Right panel: owns the Cytoscape instance and replays one run's command log
- * with a stable layout. ADR-0002, ADR-0005.
+ * Right panel: owns the Cytoscape instance and renders the command prefix
+ * selected by the playback cursor. ADR-0002, ADR-0005, ADR-0008.
  */
-export function GraphViewPanel({ run }: GraphViewPanelProps) {
+export function GraphViewPanel({
+  run,
+  playback,
+  onPlayPause,
+  onStepBack,
+  onStepForward,
+  onSeek,
+}: GraphViewPanelProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const rendererRef = useRef<GraphRenderer | null>(null);
-  const [shownSteps, setShownSteps] = useState(0);
-  const [isReplaying, setIsReplaying] = useState(false);
+  const renderedCursorRef = useRef(0);
+  const runIdRef = useRef<number | null>(null);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -52,56 +69,47 @@ export function GraphViewPanel({ run }: GraphViewPanelProps) {
       return;
     }
 
-    renderer.reset();
-    setShownSteps(0);
-
-    if (!run || run.commands.length === 0) {
+    if (!run) {
+      renderer.reset();
       renderer.setPositions(new Map());
-      setIsReplaying(false);
+      renderedCursorRef.current = 0;
+      runIdRef.current = null;
       return;
     }
 
-    renderer.setPositions(computeRadialLayout(collectNodeIds(run.commands)));
-    renderer.fit();
-    setIsReplaying(true);
+    if (runIdRef.current !== run.id) {
+      renderer.reset();
+      renderer.setPositions(computeRadialLayout(collectNodeIds(run.commands)));
+      renderer.fit();
+      renderedCursorRef.current = 0;
+      runIdRef.current = run.id;
+    }
 
-    const delay = stepDelayMs(run.commands.length);
-    let index = 0;
-    let timer = 0;
-    let cancelled = false;
+    const cursor = clampStep(playback.step, run.commands.length);
+    const rendered = renderedCursorRef.current;
 
-    const playNext = () => {
-      if (cancelled) {
-        return;
+    if (cursor === rendered) {
+      return;
+    }
+
+    if (cursor > rendered) {
+      for (let index = rendered; index < cursor; index += 1) {
+        renderer.applyCommand(run.commands[index]);
       }
+    } else {
+      renderer.reset();
 
-      const command = run.commands[index];
-
-      if (!command) {
-        setIsReplaying(false);
-        return;
+      for (let index = 0; index < cursor; index += 1) {
+        renderer.applyCommand(run.commands[index]);
       }
+    }
 
-      renderer.applyCommand(command);
-      index += 1;
-      setShownSteps(index);
-      timer = window.setTimeout(playNext, delay);
-    };
-
-    timer = window.setTimeout(playNext, 100);
-
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-    };
-  }, [run]);
+    renderedCursorRef.current = cursor;
+  }, [run, playback.step]);
 
   const totalSteps = run?.commands.length ?? 0;
-  const stepLabel = !run
-    ? "no run yet"
-    : isReplaying
-      ? `${shownSteps} / ${totalSteps} steps`
-      : `${totalSteps} ${totalSteps === 1 ? "step" : "steps"}`;
+  const step = clampStep(playback.step, totalSteps);
+  const stepLabel = run ? formatStepLabel(step, totalSteps) : "no run yet";
 
   return (
     <section className="panel panel--graph" aria-label="Graph view">
@@ -154,6 +162,16 @@ export function GraphViewPanel({ run }: GraphViewPanelProps) {
           </div>
         ) : null}
       </div>
+      <PlaybackControls
+        step={step}
+        totalSteps={totalSteps}
+        isPlaying={playback.isPlaying}
+        disabled={!run || totalSteps === 0}
+        onPlayPause={onPlayPause}
+        onStepBack={onStepBack}
+        onStepForward={onStepForward}
+        onSeek={onSeek}
+      />
     </section>
   );
 }

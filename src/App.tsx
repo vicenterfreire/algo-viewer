@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ApiReference } from "./components/ApiReference";
 import { CodeEditorPanel } from "./components/CodeEditorPanel";
 import { ConsolePanel } from "./components/ConsolePanel";
@@ -7,6 +7,14 @@ import { breadthFirstSearchSample } from "./samples/breadthFirstSearch";
 import type { ConsoleEntry, RuntimeError } from "./runtime/protocol";
 import { runInSandbox } from "./runtime/runner";
 import { formatDuration } from "./utils/format";
+import {
+  isAtEnd,
+  stepBack,
+  stepForward,
+  visibleConsoleLogs,
+  type PlaybackState,
+} from "./visualization/player";
+import { stepDelayMs } from "./visualization/replay";
 
 type RunState =
   | { kind: "idle" }
@@ -19,10 +27,19 @@ export default function App() {
   const [runState, setRunState] = useState<RunState>({ kind: "idle" });
   const [graphRun, setGraphRun] = useState<GraphRun | null>(null);
   const [logs, setLogs] = useState<ConsoleEntry[]>([]);
+  const [playback, setPlayback] = useState<PlaybackState>({
+    step: 0,
+    isPlaying: false,
+  });
   const abortRef = useRef<AbortController | null>(null);
   const nextRunId = useRef(0);
 
   const isRunning = runState.kind === "running";
+  const totalSteps = graphRun?.commands.length ?? 0;
+  const visibleLogs = useMemo(
+    () => visibleConsoleLogs(logs, playback.step),
+    [logs, playback.step],
+  );
 
   useEffect(
     () => () => {
@@ -30,6 +47,131 @@ export default function App() {
     },
     [],
   );
+
+  useEffect(() => {
+    if (!playback.isPlaying || !graphRun) {
+      return;
+    }
+
+    if (playback.step >= totalSteps) {
+      setPlayback((current) => ({ ...current, isPlaying: false }));
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      setPlayback((current) =>
+        current.isPlaying
+          ? { ...current, step: stepForward(current.step, totalSteps) }
+          : current,
+      );
+    }, stepDelayMs(totalSteps));
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [graphRun, playback.isPlaying, playback.step, totalSteps]);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (
+        !graphRun ||
+        totalSteps === 0 ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey
+      ) {
+        return;
+      }
+
+      const target = event.target;
+
+      if (
+        target instanceof HTMLElement &&
+        target.closest(
+          ".cm-editor, input, textarea, select, button, [contenteditable='true']",
+        )
+      ) {
+        return;
+      }
+
+      switch (event.key) {
+        case "ArrowLeft":
+          event.preventDefault();
+          setPlayback((current) => ({
+            step: stepBack(current.step, totalSteps),
+            isPlaying: false,
+          }));
+          return;
+        case "ArrowRight":
+          event.preventDefault();
+          setPlayback((current) => ({
+            step: stepForward(current.step, totalSteps),
+            isPlaying: false,
+          }));
+          return;
+        case " ":
+          event.preventDefault();
+
+          if (!event.repeat) {
+            setPlayback((current) => {
+              if (current.isPlaying) {
+                return { ...current, isPlaying: false };
+              }
+
+              return isAtEnd(current.step, totalSteps)
+                ? { step: 0, isPlaying: true }
+                : { ...current, isPlaying: true };
+            });
+          }
+          return;
+        default:
+          return;
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [graphRun, totalSteps]);
+
+  const handlePlayPause = () => {
+    if (!graphRun || totalSteps === 0) {
+      return;
+    }
+
+    setPlayback((current) => {
+      if (current.isPlaying) {
+        return { ...current, isPlaying: false };
+      }
+
+      return isAtEnd(current.step, totalSteps)
+        ? { step: 0, isPlaying: true }
+        : { ...current, isPlaying: true };
+    });
+  };
+
+  const handleStepBack = () => {
+    setPlayback((current) => ({
+      step: stepBack(current.step, totalSteps),
+      isPlaying: false,
+    }));
+  };
+
+  const handleStepForward = () => {
+    setPlayback((current) => ({
+      step: stepForward(current.step, totalSteps),
+      isPlaying: false,
+    }));
+  };
+
+  const handleSeek = (step: number) => {
+    setPlayback(() => ({
+      step: Math.min(Math.max(step, 0), totalSteps),
+      isPlaying: false,
+    }));
+  };
 
   const handleRun = async () => {
     if (isRunning) {
@@ -42,6 +184,9 @@ export default function App() {
 
     setRunState({ kind: "running" });
     setLogs([]);
+    setPlayback((current) =>
+      current.isPlaying ? { ...current, isPlaying: false } : current,
+    );
 
     try {
       const result = await runInSandbox(code, {
@@ -55,6 +200,7 @@ export default function App() {
       setLogs(result.logs);
 
       if (result.error) {
+        setPlayback((current) => ({ ...current, isPlaying: false }));
         setRunState({
           kind: "error",
           error: result.error,
@@ -65,6 +211,10 @@ export default function App() {
 
       nextRunId.current += 1;
       setGraphRun({ id: nextRunId.current, commands: result.commands });
+      setPlayback({
+        step: 0,
+        isPlaying: result.commands.length > 0,
+      });
       setRunState({
         kind: "done",
         durationMs: result.durationMs,
@@ -149,14 +299,22 @@ export default function App() {
           </CodeEditorPanel>
 
           <ConsolePanel
-            logs={logs}
+            logs={visibleLogs}
+            totalLogCount={logs.length}
             error={runState.kind === "error" ? runState.error : undefined}
             isRunning={isRunning}
             hasRun={runState.kind === "done" || runState.kind === "error"}
           />
         </div>
 
-        <GraphViewPanel run={graphRun} />
+        <GraphViewPanel
+          run={graphRun}
+          playback={playback}
+          onPlayPause={handlePlayPause}
+          onStepBack={handleStepBack}
+          onStepForward={handleStepForward}
+          onSeek={handleSeek}
+        />
       </main>
     </div>
   );

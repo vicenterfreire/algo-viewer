@@ -10,6 +10,7 @@ interface ConsolePanelProps {
   error?: RuntimeError;
   isRunning: boolean;
   hasRun: boolean;
+  totalLogCount: number;
 }
 
 const LEVEL_MARKERS: Record<LogLevel, string> = {
@@ -20,14 +21,15 @@ const LEVEL_MARKERS: Record<LogLevel, string> = {
 };
 
 /**
- * Console output for the last run, plus a friendly error banner. Error lines
- * are part of the sandbox result, not the browser console (ADR-0005).
+ * Console output for the last run, filtered by playback cursor, plus a friendly
+ * error banner. ADR-0005, ADR-0008.
  */
 export function ConsolePanel({
   logs,
   error,
   isRunning,
   hasRun,
+  totalLogCount,
 }: ConsolePanelProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -39,14 +41,17 @@ export function ConsolePanel({
     }
   }, [logs, error]);
 
-  const lineCountLabel = `${logs.length} ${logs.length === 1 ? "line" : "lines"}`;
+  const lineCountLabel =
+    totalLogCount === logs.length
+      ? `${logs.length} ${logs.length === 1 ? "line" : "lines"}`
+      : `${logs.length} / ${totalLogCount} lines`;
 
   return (
     <section className="panel console-panel" aria-label="Console output">
       <div className="panel__header console-panel__header">
         <span className="panel__tab panel__tab--muted">console</span>
         <span className="console-panel__count">
-          {logs.length === 0 ? "quiet" : lineCountLabel}
+          {totalLogCount === 0 ? "quiet" : lineCountLabel}
         </span>
       </div>
 
@@ -80,7 +85,9 @@ export function ConsolePanel({
             {isRunning
               ? "Running the snippet…"
               : hasRun
-                ? "No console output from this run."
+                ? totalLogCount > 0
+                  ? "No console output at this step."
+                  : "No console output from this run."
                 : "console.log output shows up here."}
           </p>
         ) : null}

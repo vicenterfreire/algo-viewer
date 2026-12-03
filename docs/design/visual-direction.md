@@ -71,12 +71,17 @@ flowchart TB
 - Empty canvas shows a short hint and a tiny illustration made of dots/edges.
 - An expandable `graph API` strip sits at the bottom of the editor panel so the
   cheat sheet is available without leaving the page.
+- A playback strip sits under the graph canvas: small ghost buttons for
+  previous/play/next, a teal-accented scrubber, and a monospace `Step k / N`
+  label. It is visually quieter than the canvas.
 
 ## Motion
 
 - State transitions: 160–220ms color/width ease.
 - Replay pacing adapts to step count (roughly 60–240ms per step), targeting
   about 2–5 seconds for the sample.
+- Playback uses the same pacing for autoplay; stepping and scrubbing apply
+  immediately with no animation so the user stays in control.
 - No bouncing or playful motion; the tool should feel steady.
 
 ## Copy
@@ -88,3 +93,5 @@ flowchart TB
   snippet may contain a loop that never ends."
 - Empty graph: "Run the sample to watch a graph grow."
 - Empty console: "console.log output shows up here."
+- Playback: "Step 12 / 58"; console count "3 / 9 lines" while paused mid-run;
+  "No console output at this step." when the cursor is before the first log.

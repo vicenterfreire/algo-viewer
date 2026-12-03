@@ -31,7 +31,8 @@ leave a task `in-progress` without a concrete next step.
   seven ADRs, feature doc, design doc, hook doc, and pre-commit hook exist; git
   repo initialized on branch `feature/mvp-graph-sandbox`.
 - Next steps: Start TASK-002.
-- Notes: `main` remains untouched; merge happens through a PR after review.
+- Notes: `main` was created locally from this branch's tip after the MVP closed
+  (no remote/PR yet). The initial commit history is identical on both branches.
 
 ---
 

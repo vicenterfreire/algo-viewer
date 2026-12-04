@@ -6,8 +6,9 @@ Algo Viewer is a small playground for learning data structures and algorithms. T
 focuses on node-edge graphs: your code builds the graph and mutates its visual state
 through a tiny `graph` API, and the UI replays what happened, step by step.
 
-> Status: MVP plus playback and directed/weighted edges. `main` holds the merged
-> history; see `CONTEXT.md` and `ROADMAP.md` for what comes next.
+> Status: MVP plus playback, directed/weighted edges, and sketch-to-code graph
+> editing. `main` holds the merged history; see `CONTEXT.md` and `ROADMAP.md`
+> for what comes next.
 
 ## Quick start
 
@@ -20,7 +21,9 @@ Open the printed local URL, press **Run** (or `Ctrl/Cmd + Enter`), and watch the
 run. Pick **Breadth-first search** or **Dijkstra shortest path** in the editor
 header. Use the playback bar under the graph to pause, step forward/backward, or
 scrub; `←`/`→` and `Space` work when focus is not in the editor. Console output
-follows the selected step.
+follows the selected step. To start from a picture instead of typing structure,
+press **Sketch** in the graph header, draw nodes and edges, then insert the
+generated calls into the editor.
 
 ## The `graph` API
 
@@ -53,6 +56,21 @@ directed edge first, then the undirected edge.
 
 Your code runs in a Web Worker with a time limit, so an accidental infinite loop
 does not freeze the page.
+
+## Sketch mode
+
+The **Sketch** toggle in the graph header opens a local drawing surface:
+
+- click empty canvas to add `A`, `B`, `C`, …;
+- drag one node onto another to add a connection;
+- use Undo, Redo, and Clear while sketching;
+- press **Insert into editor** to append the generated `graph.addNode(...)` and
+  `graph.addEdge(...)` calls below your code.
+
+Sketch edges are undirected and unweighted for now; edit the generated calls to
+add `{ directed: true }` or `{ weight }`. Sketching never changes the current run
+or playback. Inserted calls are plain code, so if your snippet already declares
+the same ids, adjust them before running.
 
 ## Scripts
 

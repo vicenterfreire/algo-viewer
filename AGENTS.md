@@ -24,6 +24,7 @@ project-specific details.
 | Quality gates | Vitest + `tsc --noEmit` + pre-commit hook | `docs/decisions/ADR-0007-tooling-and-quality-gates.md` |
 | Step playback | Cursor over the command log | `docs/decisions/ADR-0008-step-playback.md` |
 | Edge options | Per-edge `directed` / `weight` flags | `docs/decisions/ADR-0009-directed-weighted-edges.md` |
+| Visual editing | Sketch-to-code generated calls | `docs/decisions/ADR-0010-sketch-to-code-editing.md` |
 
 Do not add a dependency, renderer, database, or backend without a new ADR and
 user approval.

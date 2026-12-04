@@ -329,7 +329,8 @@ p {
 .graph-meta {
   display: flex;
   align-items: center;
-  gap: 14px;
+  flex-wrap: wrap;
+  gap: 8px 14px;
   min-width: 0;
 }
 
@@ -384,6 +385,108 @@ p {
   white-space: nowrap;
 }
 
+.graph-mode {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 9px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel-2);
+  color: #aeb8c8;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.graph-mode:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.graph-mode--active {
+  border-color: rgba(91, 214, 196, 0.45);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.sketch-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  flex: none;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(91, 214, 196, 0.035);
+}
+
+.sketch-bar__hint {
+  color: #7f8b9d;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+}
+
+.sketch-bar__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.sketch-button {
+  height: 26px;
+  padding: 0 9px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel-2);
+  color: #b8c2d1;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.sketch-button:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  background: #29303c;
+  color: var(--text);
+}
+
+.sketch-button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.sketch-button--insert {
+  border-color: rgba(91, 214, 196, 0.32);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.sketch-button--insert:hover:not(:disabled) {
+  border-color: rgba(91, 214, 196, 0.55);
+  background: rgba(91, 214, 196, 0.22);
+  color: var(--accent-strong);
+}
+
+.sketch-bar__notice {
+  flex-basis: 100%;
+  color: var(--accent);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
 .graph-canvas {
   position: relative;
   flex: 1;
@@ -400,6 +503,10 @@ p {
 .graph-canvas__cy {
   position: absolute;
   inset: 0;
+}
+
+.graph-canvas--sketch .graph-canvas__cy {
+  cursor: crosshair;
 }
 
 .graph-empty {

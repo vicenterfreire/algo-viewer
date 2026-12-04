@@ -59,7 +59,7 @@ flowchart TB
   subgraph Main["Split workspace"]
     direction LR
     L["Editor panel<br/>tab, sample picker, code, API hint, console"]
-    R["Graph panel<br/>legend, step count, canvas"]
+    R["Graph panel<br/>legend, step count, Sketch toggle, canvas"]
   end
   H --> Main
 ```
@@ -80,6 +80,11 @@ flowchart TB
 - A playback strip sits under the graph canvas: small ghost buttons for
   previous/play/next, a teal-accented scrubber, and a monospace `Step k / N`
   label. It is visually quieter than the canvas.
+- Sketch mode adds a quiet toolbar between the graph header and canvas: a short
+  mono hint, four small ghost buttons (`Undo`, `Redo`, `Clear`, `Insert into
+  editor`), and a one-line confirmation after insertion. The insert action is
+  the only teal-accented button; the canvas gets a crosshair cursor while
+  sketching. No drawing toolbar overlays the graph itself.
 
 ## Motion
 
@@ -97,7 +102,11 @@ flowchart TB
 - Errors: "Line ~1: Cannot connect \"A\" to \"B\": node \"A\" does not exist
   yet." rather than "Uncaught Error". Timeouts read "Stopped after 3s. The
   snippet may contain a loop that never ends."
-- Empty graph: "Run the sample to watch a graph grow."
+- Empty graph: "Run the sample to watch a graph grow." In sketch mode: "Sketch a
+  graph" with "Click empty canvas to add a node. Drag from one node to another
+  to connect them."
+- Sketch toolbar: "click to add · drag node to node"; after insertion: "Added
+  below your code. Review ids before running."
 - Empty console: "console.log output shows up here."
 - Playback: "Step 12 / 58"; console count "3 / 9 lines" while paused mid-run;
   "No console output at this step." when the cursor is before the first log.

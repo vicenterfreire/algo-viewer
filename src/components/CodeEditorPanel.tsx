@@ -1,4 +1,10 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  type ReactNode,
+} from "react";
 import { basicSetup } from "codemirror";
 import { EditorState, Prec } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
@@ -9,6 +15,11 @@ import type {
   SampleId,
 } from "../samples";
 import { algoEditorTheme } from "../theme/editor";
+import { appendTextBlock } from "../utils/text";
+
+export interface CodeEditorHandle {
+  insertBlock: (block: string) => void;
+}
 
 interface CodeEditorPanelProps {
   value: string;
@@ -22,17 +33,24 @@ interface CodeEditorPanelProps {
 
 /**
  * CodeMirror 6 wrapper. Owns the EditorView lifecycle; the app owns the code
- * string (ADR-0006) and the selected sample (ADR-0009).
+ * string (ADR-0006) and the selected sample (ADR-0009). Generated sketch code
+ * is inserted as a normal edit so undo history stays intact (ADR-0010).
  */
-export function CodeEditorPanel({
-  value,
-  sampleId,
-  samples,
-  onChange,
-  onSampleChange,
-  onRun,
-  children,
-}: CodeEditorPanelProps) {
+export const CodeEditorPanel = forwardRef<
+  CodeEditorHandle,
+  CodeEditorPanelProps
+>(function CodeEditorPanel(
+  {
+    value,
+    sampleId,
+    samples,
+    onChange,
+    onSampleChange,
+    onRun,
+    children,
+  },
+  ref,
+) {
   const hostRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const onChangeRef = useRef(onChange);
@@ -111,6 +129,30 @@ export function CodeEditorPanel({
     }
   }, [value]);
 
+  useImperativeHandle(
+    ref,
+    () => ({
+      insertBlock(block) {
+        const view = viewRef.current;
+
+        if (!view || block.length === 0) {
+          return;
+        }
+
+        const current = view.state.doc.toString();
+        const insert = appendTextBlock(current, block).slice(current.length);
+
+        view.dispatch({
+          changes: { from: current.length, insert },
+          selection: { anchor: current.length + insert.length },
+          scrollIntoView: true,
+        });
+        view.focus();
+      },
+    }),
+    [],
+  );
+
   return (
     <div className="panel panel--editor" aria-label="Code editor">
       <div className="panel__header">
@@ -144,4 +186,4 @@ export function CodeEditorPanel({
       {children}
     </div>
   );
-}
+});

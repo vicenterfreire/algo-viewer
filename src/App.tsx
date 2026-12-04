@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ApiReference } from "./components/ApiReference";
-import { CodeEditorPanel } from "./components/CodeEditorPanel";
+import {
+  CodeEditorPanel,
+  type CodeEditorHandle,
+} from "./components/CodeEditorPanel";
 import { ConsolePanel } from "./components/ConsolePanel";
 import { GraphViewPanel, type GraphRun } from "./components/GraphViewPanel";
 import {
@@ -38,6 +41,7 @@ export default function App() {
     isPlaying: false,
   });
   const abortRef = useRef<AbortController | null>(null);
+  const editorRef = useRef<CodeEditorHandle>(null);
   const nextRunId = useRef(0);
 
   const isRunning = runState.kind === "running";
@@ -179,6 +183,10 @@ export default function App() {
     }));
   };
 
+  const handleInsertCode = (snippet: string) => {
+    editorRef.current?.insertBlock(snippet);
+  };
+
   const handleSampleChange = (id: string) => {
     const sample = findSample(id);
 
@@ -314,6 +322,7 @@ export default function App() {
       <main className="workspace">
         <div className="workspace__column">
           <CodeEditorPanel
+            ref={editorRef}
             value={code}
             sampleId={sampleId}
             samples={samples}
@@ -340,6 +349,7 @@ export default function App() {
           onStepBack={handleStepBack}
           onStepForward={handleStepForward}
           onSeek={handleSeek}
+          onInsertCode={handleInsertCode}
         />
       </main>
     </div>

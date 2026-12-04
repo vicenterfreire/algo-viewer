@@ -1,7 +1,7 @@
 # Roadmap
 
-The MVP is a code-to-graph sandbox. Everything below is intentionally out of
-scope until the MVP is done and approved.
+The app is a code-to-graph sandbox. Code remains the source of truth; everything
+below builds on that contract.
 
 ## Now (shipped)
 
@@ -15,6 +15,8 @@ scope until the MVP is done and approved.
   Console lines follow the cursor; `←`/`→` and `Space` work outside the editor.
 - **Directed and weighted edges**: `{ directed: true, weight }`, arrowheads,
   weight labels, and a sample picker with BFS and Dijkstra.
+- **Sketch-to-code editing**: draw nodes and edges on the canvas, undo/redo, and
+  insert editable `graph.addNode` / `graph.addEdge` calls. No live code sync.
 
 ## Next
 

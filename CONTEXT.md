@@ -13,7 +13,7 @@ leave a task `in-progress` without a concrete next step.
 | TASK-006 | Run orchestration and polish | done |
 | TASK-007 | Step-by-step playback | done |
 | TASK-008 | Directed and weighted graphs | done |
-| TASK-009 | Visual graph editing | pending |
+| TASK-009 | Visual graph editing | done |
 
 ---
 
@@ -192,13 +192,25 @@ leave a task `in-progress` without a concrete next step.
 ### TASK-009: Visual graph editing
 
 - Feature: `docs/features/live-graph-sandbox.md` (phase 2)
-- Status: pending
-- Context: MVP is code-driven only (ADR-0005).
-- Problem solved: Would let users sketch a graph before coding, or tweak inputs
-  between runs.
-- Architecture design: New ADR required. Likely bidirectional binding between
-  canvas edits and generated/updated code or a separate input model.
-- Acceptance criteria: Approved interaction design; edits reflected in runs;
-  undo/redo; no drift between canvas and code.
-- Next steps: Sketch options and ask the user to choose.
-- Notes: Possible scope conflict with the code-first goal; keep separate.
+- Status: done
+- Context: MVP is code-driven only (ADR-0005); the user approved the
+  sketch-to-code design in chat on 2026-12-03.
+- Problem solved: Users can sketch graph structure on the canvas, then insert
+  editable graph API calls into the editor before running.
+- Architecture design: ADR-0010 (approved 2026-12-03) keeps code as the single
+  source of truth. Sketch mode collects pure local edits; inserting code emits
+  `graph.addNode` / `graph.addEdge` calls. No bidirectional sync; runtime and
+  playback are unchanged.
+- Acceptance criteria: Sketch mode adds nodes on empty-canvas clicks and edges
+  by dragging node to node; undo/redo works within the sketch; `Insert into
+  editor` emits valid, ordered calls; code remains editable and authoritative;
+  tests, docs, build, and headless smoke pass.
+- Next steps: None queued. Pick the next post-MVP item from `ROADMAP.md` and get
+  user approval before implementation.
+- Notes: Evidence: `npm run verify` (83 tests across 9 files), `npm run build`,
+  and headless Edge smoke on `feature/visual-graph-editing`. Verified sketch
+  click/drag created two nodes and one edge, undo/redo/clear behaved, inserted
+  code was `addNode(A)`, `addNode(B)`, `addEdge(A, B)`, the generated snippet ran
+  as 3 steps, playback controls returned after leaving sketch mode, desktop and
+  390×844 mobile had 0px overflow, and the browser console was clean. Version
+  0.5.0.

@@ -12,11 +12,13 @@ Worker against a small `graph` API, returns an ordered command log, and the UI
 replays that log on the canvas while console output appears below the editor.
 After the first pass, a playback bar steps forward/backward, pauses, and scrubs
 through the recorded history; console output follows the cursor. Edges can be
-directed and weighted.
+directed and weighted. A Sketch mode can build graph structure by mouse and
+insert editable `graph` calls into the editor.
 
 Related decisions: ADR-0001 (stack), ADR-0002 (rendering), ADR-0003 (worker),
 ADR-0004 (API contract), ADR-0005 (MVP scope/UX), ADR-0006 (editor),
-ADR-0007 (quality gates), ADR-0008 (step playback), ADR-0009 (edge options).
+ADR-0007 (quality gates), ADR-0008 (step playback), ADR-0009 (edge options),
+ADR-0010 (sketch-to-code editing).
 
 ## 2. User value / problem solved
 
@@ -25,7 +27,8 @@ the queue matters or how "visited" spreads. This tool closes the loop between
 code and picture: write real JavaScript, watch the graph change, see the
 console, and recover from errors without leaving the page. Directed and
 weighted edges extend the same loop to shortest-path algorithms such as
-Dijkstra.
+Dijkstra. Sketch mode lowers the typing barrier: draw a small graph, insert the
+generated calls, then finish the algorithm around them.
 
 ## 3. Scope (in / out)
 
@@ -47,13 +50,17 @@ Dijkstra.
 - Status bar: idle, running, done (duration + steps), error.
 - Run via button and `Ctrl/Cmd + Enter`.
 - Empty-canvas hint and state legend.
+- Sketch-to-code mode: click to add nodes, drag to connect, undo/redo/clear,
+  then insert editable `graph.addNode` / `graph.addEdge` calls.
 - Responsive layout: side by side on wide screens, stacked on narrow.
 - Docs, ADRs, tests, pre-commit hook.
 
 ### Out
 
 - Breakpoints, call-stack inspection, or a line-by-line JS debugger.
-- Editing the graph by mouse; dragging nodes.
+- Live bidirectional canvas editing or dragging nodes to move them. Sketch mode
+  only generates code; it never mutates the current run.
+- Directed/weighted options inside the sketch toolbar; add those in code.
 - Persistence, sharing, accounts, backend.
 - Async snippets or multiple files.
 - Autocomplete for the `graph` API.
@@ -81,7 +88,7 @@ threat model (see ADR-0003).
 | TASK-006 | Run orchestration | Wire run flow, status, console, error banner, polish |
 | TASK-007 | Step playback | Play/pause/prev/next/scrub over the command log |
 | TASK-008 | Directed/weighted | Per-edge flags, arrows, weights, Dijkstra sample |
-| TASK-009 | Visual editing | Canvas-driven graph building (future) |
+| TASK-009 | Visual editing | Sketch graph on canvas, insert generated graph calls |
 
 Detailed status lives in `CONTEXT.md`.
 
@@ -121,6 +128,20 @@ Detailed status lives in `CONTEXT.md`.
 21. Invalid `directed` or `weight` values stop the run with a short message.
 22. Selecting a sample replaces the editor code and resets the run, graph,
     console, and playback cursor.
+23. The graph header has a Sketch toggle. Entering sketch mode leaves the
+    current code, run, console, and playback cursor untouched.
+24. In sketch mode, clicking empty canvas adds the next node (`A`, `B`, …) at
+    that point; dragging node to node adds one undirected edge. Self-edges and
+    duplicate undirected pairs are ignored.
+25. Undo and redo walk sketch history; Clear empties the sketch and is itself
+    undoable. Playback controls are disabled while sketching.
+26. Insert into editor appends `graph.addNode(...)` calls first, then
+    `graph.addEdge(...)` calls, as editable JavaScript. Existing code is not
+    rewritten or deduplicated, and CodeMirror undo history is preserved.
+27. Leaving sketch mode restores the run at the same playback cursor. The
+    worker, command log, reducer, and playback behavior are unchanged.
+28. Generated calls for two nodes and one edge run as 3 steps; desktop and
+    390px mobile layouts have no horizontal overflow and a clean console.
 
 ## 6a. Acceptance evidence
 
@@ -170,6 +191,23 @@ is verified visually rather than by unit tests, per ADR-0002 and ADR-0007.
 | Mobile (390×844) | 0px horizontal overflow; sample picker is 168px wide and stays inside the header |
 | Browser console | No errors on desktop or mobile |
 
+### Sketch-to-code editing — 2026-12-04, `feature/visual-graph-editing`
+
+| Check | Result |
+|---|---|
+| `npm run verify` | Pass — type-check clean, 83 tests across 9 files |
+| `npm run build` | Pass — bundle 1,194.88 kB (gzip 385.99 kB); warning accepted |
+| Sketch gestures | Entering sketch mode, clicking two empty-canvas points, and dragging node A to B produced a two-node, one-edge sketch |
+| History | Undo enabled after the first node; redo enabled after undo and disabled after redo; Clear disabled Insert and undoing Clear restored it |
+| Code generation | Insert appended `graph.addNode("A")`, `graph.addNode("B")`, `graph.addEdge("A", "B")` in that order and showed the review hint |
+| Generated run | Replacing the editor with the generated block produced "Done" and `Step 3 / 3` |
+| Playback restoration | Leaving sketch mode re-enabled playback controls for the current run |
+| Mobile (390×844) | 0px horizontal overflow; Sketch toggle and toolbar fit inside the panel |
+| Browser console | No errors on desktop or mobile |
+
+Method: temporary headless Edge run via `playwright-core` (installed with
+`--no-save --no-package-lock` and removed afterwards).
+
 ## 7. Mermaid diagrams
 
 ### Architecture
@@ -198,6 +236,7 @@ flowchart LR
   subgraph Viz["Visualization"]
     LAY[Radial layout]
     REN[Cytoscape adapter]
+    SK[Sketch state + code generator]
   end
 
   ED -->|code string| APP
@@ -216,9 +255,12 @@ flowchart LR
   APP --> CON
   APP --> SB
   APP -->|commands + run id| GP
+  APP -->|insertBlock| ED
   GP --> PC
   GP --> LAY
   GP --> REN
+  GP --> SK
+  SK -->|generated graph calls| APP
   REN -->|arrows, weights, state colors| CANVAS[(Graph canvas)]
 ```
 
@@ -260,4 +302,18 @@ stateDiagram-v2
   Paused --> Running: Run again
   Finished --> Running: Run again
   Error --> Running: Run again
+```
+
+### Sketch flow
+
+```mermaid
+flowchart LR
+  T[Sketch toggle] --> G[Click canvas / drag node to node]
+  G --> S[Pure sketch reducer + history]
+  S --> V[Render sketch]
+  S --> C[Generate graph calls]
+  C --> I[Insert into editor]
+  I --> E[Editable JavaScript]
+  E --> R[Run + command log]
+  S -. never mutates .-> P[Current run / playback]
 ```

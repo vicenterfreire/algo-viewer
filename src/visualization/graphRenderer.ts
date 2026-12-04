@@ -4,9 +4,19 @@ import {
   resolveEdgeLabel,
   type GraphCommand,
 } from "../runtime/graphModel";
-import { computeViewport, type PositionMap, type Viewport } from "./layout";
+import {
+  computeViewport,
+  type Point,
+  type PositionMap,
+  type Viewport,
+} from "./layout";
 
 const EDGE_ELEMENT_PREFIX = "edge:";
+
+export interface SketchInteractionHandlers {
+  onCanvasTap: (position: Point) => void;
+  onNodeDragEnd: (source: string, target: string | undefined) => void;
+}
 
 const graphStyles: cytoscape.StylesheetJson = [
   {
@@ -50,6 +60,15 @@ const graphStyles: cytoscape.StylesheetJson = [
     style: {
       "background-color": "#2f8f83",
       "border-color": "#5bd6c4",
+      color: "#eafffb",
+    },
+  },
+  {
+    selector: "node.sketch-source",
+    style: {
+      "background-color": "#2c3c5e",
+      "border-color": "#5bd6c4",
+      "border-width": 3,
       color: "#eafffb",
     },
   },
@@ -109,11 +128,14 @@ const graphStyles: cytoscape.StylesheetJson = [
 
 /**
  * Thin Cytoscape adapter. All graph semantics live in the command log and the
- * pure reducer; this class only mirrors commands onto the canvas. ADR-0002.
+ * pure reducer; this class mirrors commands and reports sketch gestures.
+ * ADR-0002, ADR-0010.
  */
 export class GraphRenderer {
   private readonly cy: cytoscape.Core;
   private positions: PositionMap = new Map();
+  private sketchHandlers: SketchInteractionHandlers | null = null;
+  private dragSource: string | null = null;
 
   constructor(container: HTMLElement) {
     this.cy = cytoscape({
@@ -127,6 +149,49 @@ export class GraphRenderer {
       boxSelectionEnabled: false,
       autoungrabify: true,
     });
+
+    this.cy.on("tap", (event) => {
+      if (!this.sketchHandlers || event.target !== this.cy) {
+        return;
+      }
+
+      this.sketchHandlers.onCanvasTap(event.position);
+    });
+
+    this.cy.on("tapstart", "node", (event) => {
+      if (!this.sketchHandlers) {
+        return;
+      }
+
+      this.dragSource = event.target.id();
+      event.target.addClass("sketch-source");
+    });
+
+    this.cy.on("tapend", (event) => {
+      if (!this.sketchHandlers || !this.dragSource) {
+        return;
+      }
+
+      const source = this.dragSource;
+      this.dragSource = null;
+      this.cy.nodes(".sketch-source").removeClass("sketch-source");
+
+      const target =
+        event.target !== this.cy && event.target.isNode()
+          ? event.target.id()
+          : undefined;
+
+      this.sketchHandlers.onNodeDragEnd(source, target);
+    });
+  }
+
+  setSketchHandlers(handlers: SketchInteractionHandlers | null): void {
+    this.sketchHandlers = handlers;
+
+    if (!handlers) {
+      this.dragSource = null;
+      this.cy.nodes(".sketch-source").removeClass("sketch-source");
+    }
   }
 
   setPositions(positions: PositionMap): void {
